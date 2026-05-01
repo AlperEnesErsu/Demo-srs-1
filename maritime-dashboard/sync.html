@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Sync Control - MARITIME ASSISTANT</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700;900&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<style>.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;}.material-fill{font-variation-settings:'FILL' 1;}</style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="i18n.js" defer></script>
+<script>
+tailwind.config={darkMode:"class",theme:{extend:{colors:{"surface-container-high":"#25293a","error-container":"#93000a","surface-container":"#1a1f2f","on-surface-variant":"#bbc9cf","secondary-fixed-dim":"#ffba43","surface-bright":"#343949","outline-variant":"#3c494e","primary-container":"#00d1ff","on-background":"#dee1f7","on-error":"#690005","on-primary-container":"#00566a","primary":"#a4e6ff","secondary":"#ffd393","primary-fixed":"#b7eaff","surface-container-highest":"#2f3445","error":"#ffb4ab","background":"#0e1322","outline":"#859399","surface-container-low":"#161b2b","surface":"#0e1322","on-error-container":"#ffdad6","on-surface":"#dee1f7","secondary-container":"#fdaf00","on-primary":"#003543"},borderRadius:{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},spacing:{"widget-gap":"1rem","touch-min":"48px","touch-opt":"64px","margin-page":"2rem","gutter":"1.5rem"},fontFamily:{"body-lg":["Inter"],"label-caps":["Space Grotesk"],"data-mono":["Space Grotesk"],"body-sm":["Inter"],"display-lg":["Space Grotesk"],"headline-md":["Space Grotesk"]},fontSize:{"body-lg":["18px",{"lineHeight":"1.6","fontWeight":"400"}],"label-caps":["12px",{"lineHeight":"1.0","letterSpacing":"0.1em","fontWeight":"700"}],"data-mono":["20px",{"lineHeight":"1.0","letterSpacing":"0.05em","fontWeight":"500"}],"body-sm":["14px",{"lineHeight":"1.5","fontWeight":"400"}],"display-lg":["48px",{"lineHeight":"1.1","letterSpacing":"-0.02em","fontWeight":"700"}],"headline-md":["24px",{"lineHeight":"1.2","fontWeight":"600"}]}}}}
+</script>
+<style>
+body{background:#0e1322;color:#dee1f7;}
+
+/* Toast */
+#toast{position:fixed;bottom:2rem;right:2rem;z-index:9999;display:flex;flex-direction:column;gap:0.5rem;pointer-events:none;}
+.toast-item{background:#1a1f2f;border:1px solid #3c494e;border-radius:0.25rem;padding:0.75rem 1.25rem;font-family:'Space Grotesk';font-size:12px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;display:flex;align-items:center;gap:0.75rem;opacity:0;transform:translateX(100%);transition:all 0.35s cubic-bezier(.4,0,.2,1);pointer-events:auto;min-width:280px;}
+.toast-item.show{opacity:1;transform:translateX(0);}
+.toast-item.success{border-left:3px solid #a4e6ff;color:#a4e6ff;}
+.toast-item.warning{border-left:3px solid #ffba43;color:#ffba43;}
+.toast-item.error{border-left:3px solid #ffb4ab;color:#ffb4ab;}
+.toast-item.info{border-left:3px solid #ffd393;color:#ffd393;}
+
+/* Modal */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:400;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.25s;}
+.modal-backdrop.open{opacity:1;pointer-events:all;}
+.modal-box{background:#1a1f2f;border:1px solid #3c494e;border-radius:0.25rem;width:90%;max-width:520px;transform:translateY(20px);transition:transform 0.25s;}
+.modal-backdrop.open .modal-box{transform:translateY(0);}
+
+/* Spin */
+@keyframes spin{to{transform:rotate(360deg);}}
+.spinning{animation:spin 0.7s linear infinite;display:inline-block;}
+
+/* Conflict resolved animation */
+.resolved{opacity:0.3;pointer-events:none;transition:opacity 0.5s;}
+
+/* Feed scroll */
+#feed-list{max-height:100%;overflow-y:auto;}
+
+/* Bandwidth sparkline */
+.spark-bar{display:inline-block;width:4px;border-radius:2px;background:#a4e6ff;vertical-align:bottom;transition:height 0.3s;}
+</style>
+</head>
+<body class="font-body-lg text-body-lg flex h-screen overflow-hidden antialiased">
+
+<div id="toast"></div>
+
+<!-- MERGE MODAL -->
+<div class="modal-backdrop" id="merge-modal">
+  <div class="modal-box p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="font-['Space_Grotesk'] text-base font-bold text-[#ffd393] uppercase tracking-wide flex items-center gap-2">
+        <span class="material-symbols-outlined">call_split</span> Manual Merge
+      </h3>
+      <button onclick="closeMergeModal()" class="text-[#859399] hover:text-white"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <p id="merge-context" class="text-sm text-[#bbc9cf] mb-4"></p>
+    <div class="space-y-3 mb-4">
+      <div>
+        <label class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest block mb-1">Final Value</label>
+        <input id="merge-value" type="text" class="w-full bg-[#0e1322] border border-[#3c494e] text-[#dee1f7] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#a4e6ff] font-['Space_Grotesk'] font-bold"/>
+      </div>
+      <div>
+        <label class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest block mb-1">Merge Reason</label>
+        <textarea id="merge-reason" rows="2" placeholder="Explain why this merged value is correct..." class="w-full bg-[#0e1322] border border-[#3c494e] text-[#dee1f7] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#a4e6ff] resize-none"></textarea>
+      </div>
+    </div>
+    <div class="bg-[#0e1322] border border-[#ffba43]/30 rounded p-3 mb-4 flex items-start gap-2">
+      <span class="material-symbols-outlined text-[#ffba43] text-[18px] mt-0.5">info</span>
+      <p class="text-xs text-[#bbc9cf]">This merged value will be applied to both ship (local) and office (cloud) records. It will be logged in the audit trail.</p>
+    </div>
+    <div class="flex gap-3">
+      <button onclick="closeMergeModal()" class="flex-1 h-12 bg-transparent border border-[#3c494e] text-[#dee1f7] font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase rounded hover:bg-[#25293a] transition-colors">CANCEL</button>
+      <button onclick="confirmMerge()" class="flex-1 h-12 bg-[#fdaf00] text-[#003543] font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase rounded hover:bg-[#ffba43] transition-colors flex items-center justify-center gap-2">
+        <span class="material-symbols-outlined text-[18px]">call_split</span> APPLY MERGE
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- SideNavBar -->
+<nav class="bg-slate-950 font-['Space_Grotesk'] text-sm font-medium w-64 border-r border-slate-800 flex flex-col h-screen fixed left-0 top-0 pt-20 pb-4 z-40 hidden md:flex shrink-0">
+  <div class="px-6 mb-8 mt-4">
+    <div class="flex items-center gap-4 mb-2">
+      <img alt="Ship" class="w-10 h-10 rounded bg-[#25293a] border border-[#3c494e] object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDaM21lT5JzQ-JqLkPMizLfhq03VBkwUbPf0-i1vb1DojH4OpO1M6xNWR-vxLcJjSIykTiYfIVNI61nujh4gO5waeJkEETdm-X3zHrxtE_Uzo_CPH7nckrlKmvgM3NyFG_83PAytvi8kfZy0Jjq7mr8LhE0xoNzfkaH4TQwD-Qm8VcVWt7a-I-2jQUF_rThKXqoxuQb4mr2YLuDzPT_jMJjnGFATHEa629M6LB5GQAT-12cWvacyKwIqvmYwaAvv6xTvp24nxkxnkjK"/>
+      <div><h2 class="text-slate-200 font-bold tracking-widest text-xs uppercase">BRIDGE CONTROL</h2><p class="text-slate-500 text-xs">Vessel ERP v4.2</p></div>
+    </div>
+  </div>
+  <div class="flex-1 overflow-y-auto">
+    <ul class="space-y-1">
+      <li><a class="flex items-center gap-4 px-6 py-3 text-slate-500 hover:bg-slate-900 hover:text-slate-200 transition-all" href="index.html"><span class="material-symbols-outlined text-[24px]">directions_boat</span><span data-i18n="nav_fleet">Fleet Overview</span></a></li>
+      <li><a class="flex items-center gap-4 px-6 py-3 text-slate-500 hover:bg-slate-900 hover:text-slate-200 transition-all" href="pms.html"><span class="material-symbols-outlined text-[24px]">engineering</span><span data-i18n="nav_pms">PMS Approvals</span></a></li>
+      <li><a class="flex items-center gap-4 px-6 py-3 text-slate-500 hover:bg-slate-900 hover:text-slate-200 transition-all" href="inventory.html"><span class="material-symbols-outlined text-[24px]">inventory_2</span><span data-i18n="nav_inventory">Inventory</span></a></li>
+      <li><a class="flex items-center gap-4 px-6 py-3 bg-cyan-500/10 text-cyan-400 border-r-4 border-cyan-400 transition-all" href="sync.html"><span class="material-symbols-outlined text-[24px] material-fill text-cyan-400">sync</span><span class="font-bold" data-i18n="nav_sync">Sync Control</span></a></li>
+    </ul>
+  </div>
+  <div class="mt-auto">
+    <ul class="space-y-1">
+      <li><a class="flex items-center gap-4 px-6 py-3 text-slate-500 hover:bg-slate-900 hover:text-slate-200 transition-all" href="#"><span class="material-symbols-outlined text-[24px]">analytics</span><span data-i18n="nav_diagnostics">Diagnostics</span></a></li>
+      <li><a class="flex items-center gap-4 px-6 py-3 text-slate-500 hover:bg-slate-900 hover:text-slate-200 transition-all" href="#"><span class="material-symbols-outlined text-[24px]">logout</span><span data-i18n="nav_logout">Logout</span></a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- Main Content -->
+<div class="flex-1 flex flex-col ml-0 md:ml-64 w-full h-full relative">
+  <!-- TopAppBar -->
+  <header class="bg-slate-950 text-cyan-400 font-['Space_Grotesk'] tracking-wider uppercase border-b-2 border-slate-800 flex justify-between items-center h-16 w-full px-6 z-50 absolute top-0">
+    <span class="text-lg font-black tracking-tighter" data-i18n="app_title">MARITIME ASSISTANT</span>
+    <div class="flex items-center gap-4">
+      <div class="relative hidden lg:block w-56">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">search</span>
+        <input class="w-full bg-slate-900 border border-slate-700 rounded h-10 pl-10 pr-4 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-colors font-['Space_Grotesk']" placeholder="Search parameters..." type="text" onkeyup="if(event.key==='Enter')showToast('Search: '+this.value,'info')"/>
+      </div>
+      <div class="flex items-center gap-1">
+        <button onclick="showToast('Notifications checked', 'info')" class="w-10 h-10 rounded flex items-center justify-center text-slate-400 hover:bg-slate-800/50 hover:text-cyan-300"><span class="material-symbols-outlined text-[24px]">notifications</span></button>
+        <button onclick="showToast('Settings coming soon', 'info')" class="w-10 h-10 rounded flex items-center justify-center text-slate-400 hover:bg-slate-800/50 hover:text-cyan-300"><span class="material-symbols-outlined text-[24px]">settings</span></button>
+        <div class="w-px h-6 bg-slate-700 mx-1"></div>
+        <img alt="Officer" onclick="openProfilePanel()" title="User Profile" class="w-10 h-10 rounded border border-slate-700 object-cover cursor-pointer hover:border-cyan-400 transition-colors" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCDpx9DWiwtNsaZvyEacoNWlgyQU-ACPoYoJVZoVgUXzsW91I8khDQOiLvf4L1sEFNsur1ZGtg3qU2wP1ZHAef4jtnl71PRtC7bDDOPB_M5rUyiC-4QP3SLXz9fLXEnDVclMX9BpJWvMRFt2IGBk09R6e7ocq2mW-tSGm_PK4hoVHKatEJw7JXIlCD6G3wsvBFzPDg3QnNv54hGEnmsPXsEQtbVUNmVJi30GO1WGN78rRbXELuavz2QiNfkqN6Ppy2E71qiZ2ZxKiK7"/>
+      </div>
+    </div>
+  </header>
+
+  <!-- Canvas -->
+  <main class="flex-1 overflow-y-auto pt-20 px-6 pb-6 bg-[#0e1322]">
+    <!-- Page Header -->
+    <div class="flex justify-between items-end mb-6">
+      <div>
+        <h1 class="font-['Space_Grotesk'] text-4xl font-bold text-[#dee1f7] mb-2 uppercase tracking-tight">Sync Control Center</h1>
+        <div class="flex items-center gap-2">
+          <span class="flex h-3 w-3 relative">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#fdaf00] opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-3 w-3 bg-[#fdaf00]"></span>
+          </span>
+          <span class="font-['Space_Grotesk'] text-xs font-bold text-[#fdaf00] uppercase tracking-widest">OFFLINE-FIRST MODE ACTIVE • DELTA MONITORING</span>
+        </div>
+      </div>
+      <button id="force-sync-btn" onclick="forceManualSync()" class="h-16 px-6 bg-[#1a1f2f] border border-[#859399] text-[#dee1f7] font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase hover:bg-[#25293a] hover:border-[#a4e6ff] transition-colors flex items-center gap-2">
+        <span id="fsync-icon" class="material-symbols-outlined">cloud_sync</span>
+        <span id="fsync-text">Force Manual Sync</span>
+      </button>
+    </div>
+
+    <!-- Dashboard Grid -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+      <!-- Left: Delta Feed -->
+      <div class="xl:col-span-4 flex flex-col gap-4">
+        <!-- Feed -->
+        <div class="bg-[#25293a] border border-[#3c494e] rounded p-5 flex flex-col" style="height:580px;">
+          <div class="flex justify-between items-center mb-5 pb-4 border-b border-[#3c494e]">
+            <h3 class="font-['Space_Grotesk'] text-xs font-bold text-[#a4e6ff] uppercase tracking-widest">Delta Sync Feed</h3>
+            <div class="flex items-center gap-2">
+              <span id="feed-count" class="font-['Space_Grotesk'] text-[10px] text-[#859399]">5 EVENTS</span>
+              <span class="material-symbols-outlined text-[#859399] text-[18px]">history</span>
+            </div>
+          </div>
+          <div id="feed-list" class="flex-1 overflow-y-auto space-y-1 pr-1">
+            <!-- populated by JS -->
+          </div>
+          <div class="pt-3 border-t border-[#3c494e] mt-3">
+            <button onclick="clearFeed()" class="w-full h-8 bg-transparent border border-[#3c494e] text-[#859399] font-['Space_Grotesk'] text-[10px] uppercase tracking-widest rounded hover:bg-[#343949] hover:text-[#dee1f7] transition-colors">
+              CLEAR LOG
+            </button>
+          </div>
+        </div>
+
+        <!-- Telemetry -->
+        <div class="bg-[#1a1f2f] border border-[#3c494e] rounded p-5">
+          <h3 class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest mb-4">Uplink Telemetry</h3>
+          <div class="grid grid-cols-2 gap-4 mb-4">
+            <div>
+              <p class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest mb-1">BANDWIDTH</p>
+              <p id="bw-val" class="font-['Space_Grotesk'] text-xl font-bold text-[#a4e6ff]">128 kbps</p>
+            </div>
+            <div>
+              <p class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest mb-1">LATENCY</p>
+              <p id="lat-val" class="font-['Space_Grotesk'] text-xl font-bold text-[#dee1f7]">650 ms</p>
+            </div>
+          </div>
+          <!-- Mini sparkline -->
+          <div class="flex items-end gap-0.5 h-8" id="sparkline">
+            <!-- populated by JS -->
+          </div>
+          <div class="flex justify-between mt-1">
+            <span class="font-['Space_Grotesk'] text-[10px] text-[#859399]">30s ago</span>
+            <span class="font-['Space_Grotesk'] text-[10px] text-[#859399]">now</span>
+          </div>
+          <div class="mt-3 pt-3 border-t border-[#3c494e] flex justify-between items-center">
+            <span class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest">DAILY TRANSFER</span>
+            <span class="font-['Space_Grotesk'] text-xs font-bold text-[#a4e6ff]">
+              <span id="daily-kb">247</span> KB / 500 KB max
+            </span>
+          </div>
+          <div class="mt-1 h-1.5 bg-[#2f3445] rounded overflow-hidden">
+            <div id="daily-bar" class="h-full bg-[#a4e6ff] rounded transition-all duration-500" style="width:49%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Conflict Resolution -->
+      <div class="xl:col-span-8 flex flex-col gap-4">
+        <div class="flex items-center gap-3">
+          <span class="material-symbols-outlined text-[#ffb4ab] text-[28px]">emergency</span>
+          <h2 class="font-['Space_Grotesk'] text-xl font-bold text-[#ffb4ab] uppercase tracking-wide">Action Required: Data Conflicts (<span id="conflict-count">2</span>)</h2>
+        </div>
+
+        <!-- Conflict 1 -->
+        <div id="conflict-1" class="bg-[#1a1f2f] border border-[#3c494e] rounded overflow-hidden">
+          <div class="bg-[#0e1322] border-b border-[#3c494e] p-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-[#25293a] border border-[#859399] flex items-center justify-center rounded">
+                <span class="material-symbols-outlined text-[#a4e6ff]">inventory_2</span>
+              </div>
+              <div>
+                <h3 class="font-['Space_Grotesk'] text-xs font-bold text-[#dee1f7] uppercase tracking-widest">Module: Inventory</h3>
+                <p class="font-['Space_Grotesk'] text-xs text-[#859399] mt-0.5">Item ID: 994-A-LUBE-FILTER</p>
+              </div>
+            </div>
+            <span id="c1-status" class="font-['Space_Grotesk'] text-[10px] bg-[#fdaf00]/20 text-[#ffd393] border border-[#fdaf00] px-2 py-1 rounded uppercase tracking-widest">PENDING RESOLUTION</span>
+          </div>
+          <div class="p-5 grid grid-cols-2 gap-5 relative">
+            <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 bg-[#25293a] border border-[#3c494e] rounded flex items-center justify-center z-10">
+              <span class="font-['Space_Grotesk'] text-[10px] text-[#859399]">VS</span>
+            </div>
+            <!-- Ship -->
+            <div class="bg-[#25293a] border border-[#859399] p-5 rounded relative overflow-hidden hover:border-[#a4e6ff] transition-colors cursor-pointer group" onclick="highlightRecord(this)">
+              <div class="absolute top-0 left-0 w-full h-1 bg-[#a4e6ff]"></div>
+              <h4 class="font-['Space_Grotesk'] text-[10px] font-bold text-[#a4e6ff] mb-4 flex items-center gap-2 uppercase tracking-widest"><span class="material-symbols-outlined text-[14px]">directions_boat</span>SHIP RECORD (LOCAL)</h4>
+              <div class="space-y-3">
+                <div><p class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest mb-0.5">STOCK QUANTITY</p><p class="font-['Space_Grotesk'] text-[32px] font-bold text-[#a4e6ff] leading-none">12</p></div>
+                <div><p class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest mb-0.5">LAST UPDATED</p><p class="font-['Space_Grotesk'] text-sm text-[#dee1f7]">Today, 06:00Z</p></div>
+                <div><p class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest mb-0.5">USER</p><p class="text-sm text-[#dee1f7]">Ch. Eng. Petrov</p></div>
+              </div>
+              <div class="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                <span class="font-['Space_Grotesk'] text-[10px] text-[#a4e6ff] bg-[#a4e6ff]/10 px-1.5 py-0.5 rounded uppercase">Click to select</span>
+              </div>
+            </div>
+            <!-- Office -->
+            <div class="bg-[#1a1f2f] border border-[#3c494e] p-5 rounded hover:border-[#859399] transition-colors cursor-pointer group" onclick="highlightRecord(this)">
+              <h4 class="font-['Space_Grotesk'] text-[10px] font-bold text-[#859399] mb-4 flex items-center gap-2 uppercase tracking-widest"><span class="material-symbols-outlined text-[14px]">corporate_fare</span>OFFICE RECORD (CLOUD)</h4>
+              <div class="space-y-3">
+                <div><p class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest mb-0.5">STOCK QUANTITY</p><p class="font-['Space_Grotesk'] text-[32px] font-bold text-[#ffb4ab] line-through leading-none">15</p></div>
+                <div><p class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest mb-0.5">LAST UPDATED</p><p class="font-['Space_Grotesk'] text-sm text-[#bbc9cf]">Yesterday, 14:30Z</p></div>
+                <div><p class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest mb-0.5">USER</p><p class="text-sm text-[#bbc9cf]">System Auto-PO</p></div>
+              </div>
+              <div class="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                <span class="font-['Space_Grotesk'] text-[10px] text-[#859399] bg-[#2f3445] px-1.5 py-0.5 rounded uppercase">Click to select</span>
+              </div>
+            </div>
+          </div>
+          <div class="p-4 bg-[#0e1322] border-t border-[#3c494e] flex gap-3">
+            <button onclick="resolveConflict('conflict-1','c1-status','SHIP','12 units (Ship record)')" class="flex-1 h-16 bg-[#a4e6ff] text-[#003543] font-['Space_Grotesk'] text-xs font-bold uppercase tracking-widest hover:bg-[#b7eaff] transition-colors flex items-center justify-center gap-2 rounded active:scale-95">
+              <span class="material-symbols-outlined">download</span> Keep Ship Data
+            </button>
+            <button onclick="resolveConflict('conflict-1','c1-status','OFFICE','15 units (Office record)')" class="flex-1 h-16 bg-transparent border-2 border-[#3c494e] text-[#dee1f7] font-['Space_Grotesk'] text-xs font-bold uppercase tracking-widest hover:border-[#859399] hover:bg-[#25293a] transition-colors flex items-center justify-center gap-2 rounded active:scale-95">
+              <span class="material-symbols-outlined">cloud_download</span> Keep Office Data
+            </button>
+            <button onclick="openMerge('LUBE-FILTER stock','12','15')" title="Manual Merge" class="w-16 h-16 bg-[#1a1f2f] border border-[#859399] text-[#ffd393] hover:bg-[#343949] hover:border-[#ffd393] transition-colors flex items-center justify-center rounded active:scale-95">
+              <span class="material-symbols-outlined">call_split</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Conflict 2 -->
+        <div id="conflict-2" class="bg-[#1a1f2f] border border-[#3c494e] rounded overflow-hidden opacity-75 hover:opacity-100 transition-opacity">
+          <div class="bg-[#0e1322] border-b border-[#3c494e] p-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-[#25293a] border border-[#859399] flex items-center justify-center rounded">
+                <span class="material-symbols-outlined text-[#a4e6ff]">timer</span>
+              </div>
+              <div>
+                <h3 class="font-['Space_Grotesk'] text-xs font-bold text-[#dee1f7] uppercase tracking-widest">Module: Running Hours</h3>
+                <p class="font-['Space_Grotesk'] text-xs text-[#859399] mt-0.5">Equip: MAIN ENG CYL 1</p>
+              </div>
+            </div>
+            <span id="c2-status" class="font-['Space_Grotesk'] text-[10px] bg-[#fdaf00]/20 text-[#ffd393] border border-[#fdaf00] px-2 py-1 rounded uppercase tracking-widest">PENDING RESOLUTION</span>
+          </div>
+          <div class="p-5 grid grid-cols-2 gap-5 relative">
+            <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 bg-[#25293a] border border-[#3c494e] rounded flex items-center justify-center z-10">
+              <span class="font-['Space_Grotesk'] text-[10px] text-[#859399]">VS</span>
+            </div>
+            <div class="bg-[#25293a] border border-[#859399] p-5 rounded relative hover:border-[#a4e6ff] transition-colors">
+              <div class="absolute top-0 left-0 w-full h-1 bg-[#a4e6ff]"></div>
+              <h4 class="font-['Space_Grotesk'] text-[10px] font-bold text-[#a4e6ff] mb-4 flex items-center gap-2 uppercase tracking-widest"><span class="material-symbols-outlined text-[14px]">directions_boat</span>SHIP RECORD (LOCAL)</h4>
+              <div class="space-y-3">
+                <div><p class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest mb-0.5">TOTAL HOURS</p><p class="font-['Space_Grotesk'] text-[32px] font-bold text-[#a4e6ff] leading-none">12,450.5</p></div>
+                <div><p class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest mb-0.5">LOGGED BY</p><p class="text-sm text-[#dee1f7]">Auto-Sensor A</p></div>
+              </div>
+            </div>
+            <div class="bg-[#1a1f2f] border border-[#3c494e] p-5 rounded hover:border-[#859399] transition-colors">
+              <h4 class="font-['Space_Grotesk'] text-[10px] font-bold text-[#859399] mb-4 flex items-center gap-2 uppercase tracking-widest"><span class="material-symbols-outlined text-[14px]">corporate_fare</span>OFFICE RECORD (CLOUD)</h4>
+              <div class="space-y-3">
+                <div><p class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest mb-0.5">TOTAL HOURS</p><p class="font-['Space_Grotesk'] text-[32px] font-bold text-[#ffb4ab] line-through leading-none">12,400.0</p></div>
+                <div><p class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest mb-0.5">LOGGED BY</p><p class="text-sm text-[#bbc9cf]">Manual Entry (Shore)</p></div>
+              </div>
+            </div>
+          </div>
+          <div class="p-4 bg-[#0e1322] border-t border-[#3c494e] flex gap-3">
+            <button onclick="resolveConflict('conflict-2','c2-status','SHIP','12,450.5 hrs (Auto-Sensor)')" class="flex-1 h-16 bg-[#a4e6ff] text-[#003543] font-['Space_Grotesk'] text-xs font-bold uppercase tracking-widest hover:bg-[#b7eaff] transition-colors flex items-center justify-center gap-2 rounded active:scale-95">
+              <span class="material-symbols-outlined">download</span> Keep Ship Data
+            </button>
+            <button onclick="resolveConflict('conflict-2','c2-status','OFFICE','12,400.0 hrs (Shore entry)')" class="flex-1 h-16 bg-transparent border-2 border-[#3c494e] text-[#dee1f7] font-['Space_Grotesk'] text-xs font-bold uppercase tracking-widest hover:border-[#859399] hover:bg-[#25293a] transition-colors flex items-center justify-center gap-2 rounded active:scale-95">
+              <span class="material-symbols-outlined">cloud_download</span> Keep Office Data
+            </button>
+            <button onclick="openMerge('Running Hours — CYL 1','12450.5','12400.0')" title="Manual Merge" class="w-16 h-16 bg-[#1a1f2f] border border-[#859399] text-[#ffd393] hover:bg-[#343949] hover:border-[#ffd393] transition-colors flex items-center justify-center rounded active:scale-95">
+              <span class="material-symbols-outlined">call_split</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+// ── TOAST ────────────────────────────────────────────────
+function showToast(msg, type='success') {
+  const c=document.getElementById('toast');const el=document.createElement('div');
+  el.className=`toast-item ${type}`;
+  const icons={success:'check_circle',warning:'warning',error:'error',info:'info'};
+  el.innerHTML=`<span class="material-symbols-outlined text-[18px]">${icons[type]||'info'}</span><span>${msg}</span>`;
+  c.appendChild(el);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('show')));
+  setTimeout(()=>{el.classList.remove('show');setTimeout(()=>el.remove(),400);},3500);
+}
+
+// ── FEED ─────────────────────────────────────────────────
+const feedData = [
+  { type:'ok', label:'PMS Data Sent', detail:'14KB • 08:42:15Z' },
+  { type:'ok', label:'Weather Map Rcvd', detail:'1.2MB • 08:40:02Z' },
+  { type:'warn', label:'Collision: Inventory', detail:'Obj: Filter-Lube-M1' },
+  { type:'ok', label:'Crew List Synced', detail:'8KB • 07:15:00Z' },
+  { type:'warn', label:'Collision: Running Hrs', detail:'Obj: ME-Cylinder-1' },
+];
+
+function renderFeed() {
+  const list = document.getElementById('feed-list');
+  list.innerHTML = feedData.map(f=>`
+    <div class="flex items-start gap-3 p-3 ${f.type==='ok'?'bg-[#1a1f2f] border-l-2 border-[#a4e6ff]':'bg-[#343949] border-l-2 border-[#fdaf00]'} rounded mb-1">
+      <span class="material-symbols-outlined ${f.type==='ok'?'text-[#a4e6ff]':'text-[#fdaf00]'} mt-0.5 text-[18px]">${f.type==='ok'?'check_circle':'warning'}</span>
+      <div>
+        <p class="font-['Space_Grotesk'] text-[10px] font-bold ${f.type==='ok'?'text-[#dee1f7]':'text-[#fdaf00]'} uppercase tracking-widest mb-0.5">${f.label}</p>
+        <p class="font-['Space_Grotesk'] text-[12px] text-[#859399]">${f.detail}</p>
+      </div>
+    </div>`).join('');
+  document.getElementById('feed-count').textContent = feedData.length + ' EVENTS';
+}
+
+function addFeedEvent(type, label, detail) {
+  feedData.unshift({type, label, detail});
+  renderFeed();
+}
+
+function clearFeed() {
+  feedData.length = 0;
+  document.getElementById('feed-list').innerHTML = `<div class="text-center text-[#859399] font-['Space_Grotesk'] text-[10px] uppercase tracking-widest py-8">LOG CLEARED</div>`;
+  document.getElementById('feed-count').textContent = '0 EVENTS';
+  showToast('Sync feed cleared', 'info');
+}
+
+// ── SPARKLINE ────────────────────────────────────────────
+const sparkVals = [30,45,60,80,55,40,70,90,65,50,75,85,60,95,80,70,55,65,80,75];
+function renderSparkline() {
+  const el = document.getElementById('sparkline');
+  el.innerHTML = sparkVals.map(v=>`<span class="spark-bar" style="height:${Math.round(v*0.32)}px;opacity:${0.4+v/200}"></span>`).join('');
+}
+
+// ── TELEMETRY LIVE UPDATE ─────────────────────────────────
+setInterval(() => {
+  const bw = 100 + Math.floor(Math.random()*80);
+  const lat = 500 + Math.floor(Math.random()*400);
+  document.getElementById('bw-val').textContent = bw + ' kbps';
+  document.getElementById('lat-val').textContent = lat + ' ms';
+  document.getElementById('lat-val').style.color = lat > 800 ? '#ffb4ab' : '#dee1f7';
+  sparkVals.shift(); sparkVals.push(Math.floor(Math.random()*100));
+  renderSparkline();
+  const kb = parseInt(document.getElementById('daily-kb').textContent) + Math.floor(Math.random()*3);
+  document.getElementById('daily-kb').textContent = Math.min(kb, 499);
+  document.getElementById('daily-bar').style.width = Math.min(Math.round(kb/500*100), 99) + '%';
+}, 2500);
+
+// ── CONFLICT RESOLUTION ───────────────────────────────────
+let resolvedCount = 0;
+function resolveConflict(conflictId, statusId, source, value) {
+  const card = document.getElementById(conflictId);
+  const badge = document.getElementById(statusId);
+  badge.textContent = `✓ RESOLVED (${source})`;
+  badge.style.background = '#a4e6ff20';
+  badge.style.color = '#a4e6ff';
+  badge.style.borderColor = '#a4e6ff';
+  // disable buttons
+  card.querySelectorAll('button').forEach(b=>{ b.disabled=true; b.style.opacity='0.4'; b.style.cursor='not-allowed'; });
+  card.style.opacity = '0.5';
+  card.style.pointerEvents = 'none';
+  resolvedCount++;
+  const remaining = 2 - resolvedCount;
+  document.getElementById('conflict-count').textContent = remaining;
+  if (remaining === 0) {
+    document.getElementById('conflict-count').parentElement.style.color = '#a4e6ff';
+    showToast('All conflicts resolved — Sync queue clear', 'success');
+  } else {
+    showToast(`${conflictId === 'conflict-1' ? 'Inventory' : 'Running Hours'} → ${value} applied`, 'success');
+  }
+  addFeedEvent('ok', `Conflict Resolved`, `${source} data applied • Just now`);
+}
+
+function highlightRecord(el) {
+  el.parentElement.querySelectorAll('div[onclick]').forEach(d => d.style.borderColor = '');
+  el.style.borderColor = '#a4e6ff';
+}
+
+// ── MERGE MODAL ───────────────────────────────────────────
+let currentMergeConflict = null;
+function openMerge(context, shipVal, officeVal) {
+  document.getElementById('merge-context').textContent = `Conflict: ${context} — Ship: ${shipVal} | Office: ${officeVal}`;
+  document.getElementById('merge-value').value = shipVal;
+  currentMergeConflict = context;
+  document.getElementById('merge-modal').classList.add('open');
+}
+function closeMergeModal() {
+  document.getElementById('merge-modal').classList.remove('open');
+}
+function confirmMerge() {
+  const val = document.getElementById('merge-value').value.trim();
+  const reason = document.getElementById('merge-reason').value.trim();
+  if (!val) { showToast('Enter a final value', 'error'); return; }
+  closeMergeModal();
+  showToast(`Merged value "${val}" applied — Audit logged`, 'warning');
+  addFeedEvent('ok', 'Manual Merge Applied', `Value: ${val} • Just now`);
+  document.getElementById('merge-reason').value = '';
+}
+
+// ── FORCE SYNC ────────────────────────────────────────────
+let fsyncing = false;
+function forceManualSync() {
+  if (fsyncing) return;
+  fsyncing = true;
+  const icon = document.getElementById('fsync-icon');
+  const text = document.getElementById('fsync-text');
+  icon.classList.add('spinning');
+  text.textContent = 'Syncing...';
+  showToast('Manual sync initiated — connecting to 4 vessels', 'success');
+  addFeedEvent('ok', 'Manual Sync Started', '4 vessels queued • Just now');
+  setTimeout(() => {
+    icon.classList.remove('spinning');
+    text.textContent = 'Force Manual Sync';
+    fsyncing = false;
+    showToast('Manual sync complete', 'success');
+    addFeedEvent('ok', 'Manual Sync Complete', 'All vessels responded • Just now');
+  }, 3500);
+}
+
+// ── INIT ─────────────────────────────────────────────────
+renderFeed();
+renderSparkline();
+</script>
+</body>
+</html>

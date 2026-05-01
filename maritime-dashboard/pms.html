@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>PMS Approval Hub - MARITIME ASSISTANT</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="i18n.js" defer></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700;900&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script>
+tailwind.config={darkMode:"class",theme:{extend:{colors:{"surface-container-high":"#25293a","error-container":"#93000a","surface-container":"#1a1f2f","on-surface-variant":"#bbc9cf","secondary-fixed-dim":"#ffba43","surface-bright":"#343949","outline-variant":"#3c494e","primary-container":"#00d1ff","on-background":"#dee1f7","on-error":"#690005","on-primary-container":"#00566a","primary":"#a4e6ff","secondary":"#ffd393","primary-fixed":"#b7eaff","surface-container-highest":"#2f3445","error":"#ffb4ab","background":"#0e1322","outline":"#859399","surface-container-low":"#161b2b","surface":"#0e1322","on-error-container":"#ffdad6","on-surface":"#dee1f7","secondary-container":"#fdaf00","on-primary":"#003543"},borderRadius:{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},spacing:{"widget-gap":"1rem","touch-min":"48px","touch-opt":"64px","margin-page":"2rem","gutter":"1.5rem"},fontFamily:{"body-lg":["Inter"],"label-caps":["Space Grotesk"],"data-mono":["Space Grotesk"],"body-sm":["Inter"],"display-lg":["Space Grotesk"],"headline-md":["Space Grotesk"]},fontSize:{"body-lg":["18px",{"lineHeight":"1.6","fontWeight":"400"}],"label-caps":["12px",{"lineHeight":"1.0","letterSpacing":"0.1em","fontWeight":"700"}],"data-mono":["20px",{"lineHeight":"1.0","letterSpacing":"0.05em","fontWeight":"500"}],"body-sm":["14px",{"lineHeight":"1.5","fontWeight":"400"}],"display-lg":["48px",{"lineHeight":"1.1","letterSpacing":"-0.02em","fontWeight":"700"}],"headline-md":["24px",{"lineHeight":"1.2","fontWeight":"600"}]}}}}
+</script>
+<style>
+body{background:#0e1322;color:#dee1f7;}
+
+/* Toast */
+#toast{position:fixed;bottom:2rem;right:2rem;z-index:9999;display:flex;flex-direction:column;gap:0.5rem;pointer-events:none;}
+.toast-item{background:#1a1f2f;border:1px solid #3c494e;border-radius:0.25rem;padding:0.75rem 1.25rem;font-family:'Space Grotesk';font-size:12px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;display:flex;align-items:center;gap:0.75rem;opacity:0;transform:translateX(100%);transition:all 0.35s cubic-bezier(.4,0,.2,1);pointer-events:auto;min-width:280px;}
+.toast-item.show{opacity:1;transform:translateX(0);}
+.toast-item.success{border-left:3px solid #a4e6ff;color:#a4e6ff;}
+.toast-item.warning{border-left:3px solid #ffba43;color:#ffba43;}
+.toast-item.error{border-left:3px solid #ffb4ab;color:#ffb4ab;}
+.toast-item.info{border-left:3px solid #ffd393;color:#ffd393;}
+
+/* Modal */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:400;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.25s;}
+.modal-backdrop.open{opacity:1;pointer-events:all;}
+.modal-box{background:#1a1f2f;border:1px solid #3c494e;border-radius:0.25rem;width:90%;max-width:480px;transform:translateY(20px);transition:transform 0.25s;max-height:90vh;overflow-y:auto;}
+.modal-backdrop.open .modal-box{transform:translateY(0);}
+
+/* Lightbox */
+#lightbox{position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:500;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.25s;}
+#lightbox.open{opacity:1;pointer-events:all;}
+#lightbox img{max-width:90vw;max-height:85vh;border-radius:0.25rem;border:1px solid #3c494e;}
+
+/* Job card active state */
+.job-card.active{background:#0F172A!important;border-color:#00d1ff!important;border-width:2px!important;}
+
+/* Approve btn pulse */
+@keyframes glow-pulse{0%,100%{box-shadow:0 0 10px rgba(164,230,255,0.2);}50%{box-shadow:0 0 20px rgba(164,230,255,0.5);}}
+.approve-btn{animation:glow-pulse 2.5s ease-in-out infinite;}
+.approve-btn:hover{animation:none;}
+
+/* Confirm modal checkmark */
+@keyframes checkDraw{from{stroke-dashoffset:100;}to{stroke-dashoffset:0;}}
+.check-anim{stroke-dasharray:100;stroke-dashoffset:100;animation:checkDraw 0.5s ease forwards 0.3s;}
+</style>
+</head>
+<body class="flex flex-col md:flex-row min-h-screen overflow-hidden font-body-sm text-body-sm">
+
+<div id="toast"></div>
+
+<!-- APPROVE CONFIRM MODAL -->
+<div class="modal-backdrop" id="approve-modal">
+  <div class="modal-box p-6">
+    <div class="flex flex-col items-center text-center mb-5">
+      <div class="w-16 h-16 rounded-full bg-[#a4e6ff]/10 border-2 border-[#a4e6ff] flex items-center justify-center mb-3">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+          <path class="check-anim" d="M8 16l6 6 10-12" stroke="#a4e6ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h3 class="font-['Space_Grotesk'] text-base font-bold text-[#dee1f7] uppercase tracking-wide">Confirm Approval</h3>
+      <p id="approve-modal-subtitle" class="text-sm text-[#bbc9cf] mt-1"></p>
+    </div>
+    <div class="bg-[#0e1322] border border-[#3c494e] rounded p-4 mb-5 space-y-2">
+      <div class="flex justify-between"><span class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest">Job</span><span id="confirm-job" class="font-['Space_Grotesk'] text-xs text-[#a4e6ff]"></span></div>
+      <div class="flex justify-between"><span class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest">Submitted By</span><span id="confirm-by" class="text-xs text-[#dee1f7]"></span></div>
+      <div class="flex justify-between"><span class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest">Status</span><span id="confirm-status" class="font-['Space_Grotesk'] text-xs"></span></div>
+    </div>
+    <div>
+      <label class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest block mb-1">Approval Notes (optional)</label>
+      <textarea id="approve-notes" rows="2" placeholder="Add note for audit log..." class="w-full bg-[#0e1322] border border-[#3c494e] text-[#dee1f7] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#a4e6ff] resize-none font-['Space_Grotesk']"></textarea>
+    </div>
+    <div class="flex gap-3 mt-4">
+      <button onclick="closeApproveModal()" class="flex-1 h-12 bg-transparent border border-[#3c494e] text-[#dee1f7] font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase rounded hover:bg-[#25293a] transition-colors">CANCEL</button>
+      <button onclick="confirmApprove()" id="final-approve-btn" class="flex-1 h-12 bg-[#a4e6ff] text-[#003543] font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase rounded hover:bg-[#b7eaff] transition-colors flex items-center justify-center gap-2">
+        <span class="material-symbols-outlined text-[18px]" style="font-variation-settings:'FILL' 1">check_circle</span> APPROVE
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- CLARIFICATION MODAL -->
+<div class="modal-backdrop" id="clarif-modal">
+  <div class="modal-box p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="font-['Space_Grotesk'] text-base font-bold text-[#a4e6ff] uppercase tracking-wide">Request Clarification</h3>
+      <button onclick="closeClarifModal()" class="text-[#859399] hover:text-white"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <div class="bg-[#0e1322] border border-[#3c494e] rounded p-3 mb-4">
+      <p class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest mb-1">Regarding</p>
+      <p id="clarif-job-label" class="text-sm text-[#dee1f7]"></p>
+    </div>
+    <div class="space-y-3">
+      <div>
+        <label class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest block mb-1">Quick Templates</label>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="setTemplate('Please provide additional photos of the damaged component.')" class="text-xs bg-[#0e1322] border border-[#3c494e] text-[#bbc9cf] px-2 py-1 rounded hover:border-[#a4e6ff] hover:text-[#a4e6ff] transition-colors font-['Space_Grotesk']">📷 More photos</button>
+          <button onclick="setTemplate('Counter readings appear incorrect. Please verify and resubmit.')" class="text-xs bg-[#0e1322] border border-[#3c494e] text-[#bbc9cf] px-2 py-1 rounded hover:border-[#a4e6ff] hover:text-[#a4e6ff] transition-colors font-['Space_Grotesk']">🔢 Check counters</button>
+          <button onclick="setTemplate('Parts used not matching inventory records. Please reconcile.')" class="text-xs bg-[#0e1322] border border-[#3c494e] text-[#bbc9cf] px-2 py-1 rounded hover:border-[#a4e6ff] hover:text-[#a4e6ff] transition-colors font-['Space_Grotesk']">📦 Parts mismatch</button>
+        </div>
+      </div>
+      <div>
+        <label class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest block mb-1">Message to Engineer</label>
+        <textarea id="clarif-msg" rows="4" placeholder="Describe what information is needed..." class="w-full bg-[#0e1322] border border-[#3c494e] text-[#dee1f7] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#a4e6ff] resize-none font-['Space_Grotesk']"></textarea>
+      </div>
+    </div>
+    <div class="flex gap-3 mt-4">
+      <button onclick="closeClarifModal()" class="flex-1 h-12 bg-transparent border border-[#3c494e] text-[#dee1f7] font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase rounded hover:bg-[#25293a] transition-colors">CANCEL</button>
+      <button onclick="sendClarif()" class="flex-1 h-12 bg-transparent border-2 border-[#a4e6ff] text-[#a4e6ff] font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase rounded hover:bg-[#a4e6ff]/10 transition-colors flex items-center justify-center gap-2">
+        <span class="material-symbols-outlined text-[18px]">send</span> SEND
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- PHOTO LIGHTBOX -->
+<div id="lightbox" onclick="closeLightbox()">
+  <div class="relative" onclick="event.stopPropagation()">
+    <img id="lb-img" src="" alt=""/>
+    <button onclick="closeLightbox()" class="absolute top-2 right-2 bg-[#0e1322]/80 text-white rounded p-1 hover:bg-[#0e1322]"><span class="material-symbols-outlined">close</span></button>
+    <div id="lb-label" class="absolute bottom-2 left-2 bg-[#0e1322]/80 font-['Space_Grotesk'] text-xs text-[#a4e6ff] px-2 py-1 rounded uppercase tracking-widest"></div>
+  </div>
+</div>
+
+<!-- SideNavBar -->
+<nav class="hidden md:flex flex-col h-screen fixed left-0 top-0 pt-20 pb-4 z-40 w-64 border-r border-slate-800 bg-slate-950">
+  <div class="px-6 mb-8">
+    <h2 class="text-[#dee1f7] font-['Space_Grotesk'] text-xs font-bold uppercase tracking-widest mb-1">BRIDGE CONTROL</h2>
+    <p class="text-[#859399] text-xs">Vessel ERP v4.2</p>
+  </div>
+  <div class="flex-1 flex flex-col gap-1 px-4">
+    <a class="flex items-center gap-4 px-4 h-12 rounded text-slate-500 hover:bg-slate-900 hover:text-slate-200 transition-all" href="index.html"><span class="material-symbols-outlined text-[24px]">directions_boat</span><span class="font-['Space_Grotesk'] text-sm font-medium" data-i18n="nav_fleet">Fleet Overview</span></a>
+    <a class="flex items-center gap-4 px-4 h-12 rounded bg-cyan-500/10 text-cyan-400 border-r-4 border-cyan-400 transition-all" href="pms.html"><span class="material-symbols-outlined text-[24px]" style="font-variation-settings:'FILL' 1">engineering</span><span class="font-['Space_Grotesk'] text-sm font-bold" data-i18n="nav_pms">PMS Approvals</span></a>
+    <a class="flex items-center gap-4 px-4 h-12 rounded text-slate-500 hover:bg-slate-900 hover:text-slate-200 transition-all" href="inventory.html"><span class="material-symbols-outlined text-[24px]">inventory_2</span><span class="font-['Space_Grotesk'] text-sm font-medium" data-i18n="nav_inventory">Inventory</span></a>
+    <a class="flex items-center gap-4 px-4 h-12 rounded text-slate-500 hover:bg-slate-900 hover:text-slate-200 transition-all" href="sync.html"><span class="material-symbols-outlined text-[24px]">sync</span><span class="font-['Space_Grotesk'] text-sm font-medium" data-i18n="nav_sync">Sync Control</span></a>
+  </div>
+  <div class="mt-auto flex flex-col gap-1 px-4 pt-4 border-t border-slate-800">
+    <a class="flex items-center gap-4 px-4 h-12 rounded text-slate-500 hover:bg-slate-900 hover:text-slate-200 transition-all" href="#"><span class="material-symbols-outlined text-[24px]">analytics</span><span class="font-['Space_Grotesk'] text-sm font-medium" data-i18n="nav_diagnostics">Diagnostics</span></a>
+    <a class="flex items-center gap-4 px-4 h-12 rounded text-slate-500 hover:bg-slate-900 hover:text-slate-200 transition-all" href="#"><span class="material-symbols-outlined text-[24px]">logout</span><span class="font-['Space_Grotesk'] text-sm font-medium" data-i18n="nav_logout">Logout</span></a>
+  </div>
+</nav>
+
+<!-- TopAppBar -->
+<header class="flex justify-between items-center h-16 w-full px-6 z-50 border-b-2 border-slate-800 bg-slate-950 fixed top-0 md:pl-[280px]">
+  <span class="text-lg font-black text-cyan-400 tracking-tighter font-['Space_Grotesk']" data-i18n="app_title">MARITIME ASSISTANT</span>
+  <div class="flex items-center gap-1">
+    <button onclick="showToast('No new notifications', 'info')" class="w-12 h-12 flex items-center justify-center rounded-full text-slate-400 hover:bg-slate-800/50 hover:text-cyan-300"><span class="material-symbols-outlined">notifications</span></button>
+    <button onclick="showToast('Settings coming soon', 'info')" class="w-12 h-12 flex items-center justify-center rounded-full text-slate-400 hover:bg-slate-800/50 hover:text-cyan-300"><span class="material-symbols-outlined">settings</span></button>
+    <div class="w-10 h-10 rounded-full bg-[#1a1f2f] overflow-hidden ml-2 border border-[#3c494e] cursor-pointer hover:border-cyan-400 transition-colors" onclick="openProfilePanel()" title="User Profile"><img alt="Officer" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuALXOH9UZPoMFdVyw2Q4AOtjC3G8hmW-UxSs5pzV9fS_if3Q1SRSb3SS_naOgVA1s5EBQdnn1xyLsyX6ZsXFA2fwi_Eh3c_wQB1zMAvVEA0h-BvWuRdW8_7q7rdq0_cZsZ2PsGVpPrnffP2D930wIOnD238WjNQdtD1h640_QNus58tLwPbwguzMmBR--CSk_WL0qTKNTvJgZIXYh4wfXBxtMSee6pwEpLddAGWxXu1Xz6SoX4o9euVeFd9tDADSNuzmV0kNe7Hojng"/></div>
+  </div>
+</header>
+
+<!-- Main Canvas -->
+<main class="flex-1 mt-16 md:ml-64 p-6 overflow-y-auto h-[calc(100vh-64px)] flex flex-col lg:flex-row gap-6">
+
+  <!-- Left: Job List -->
+  <section class="w-full lg:w-1/3 flex flex-col gap-4">
+    <div class="flex items-center justify-between">
+      <h1 class="font-['Space_Grotesk'] text-2xl font-bold text-[#a4e6ff]">Pending Approvals</h1>
+      <span id="critical-badge" class="bg-[#93000a] text-[#ffdad6] font-['Space_Grotesk'] text-xs font-bold px-2 py-1 rounded uppercase tracking-widest">3 CRITICAL</span>
+    </div>
+    <div id="job-list" class="flex flex-col gap-2 overflow-y-auto pr-1">
+      <!-- populated by JS -->
+    </div>
+  </section>
+
+  <!-- Right: Detail View -->
+  <section id="detail-panel" class="w-full lg:w-2/3 flex flex-col gap-4 bg-[#25293a] rounded-lg border border-[#3c494e] p-6 overflow-y-auto h-full">
+    <!-- populated by JS -->
+  </section>
+</main>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────
+const jobs = [
+  {
+    id:'8842', label:'Job #8842-A', title:'Main Engine Port Cylinder Overhaul',
+    status:'OVERDUE', priority:'CRITICAL', engineer:'Chief Eng. Davis', ago:'2h ago',
+    date:'2023-10-27 14:32Z', hours:12450, wear:0.8, wearLimit:1.0,
+    imgBefore:'https://lh3.googleusercontent.com/aida-public/AB6AXuCpFdFOlc8Xd34iHE-ZZW1eM0aY31FBn2IuRfRXQtWGTDoxpwdyo6DsNnf3p_1pvV_MwUUEpOuWau36r96UZHyJc3tCP7NoOcUu4WITxC6fsJOdNfStNVmmeRAzt8lwof_Fa8YKdHC3SONAxH4tdRqa2EOoOorgHB6AqkZRqifpCtOIfz4Wk3QVlDJ9dULTWpOcxBsVxQVmlvb6Jzi8ziahFWabvd3H5yHhoHF1hSyA4fUQ1CdSkF4avWBoGIqHw0d79ycHj93E9Hx7',
+    imgAfter:'https://lh3.googleusercontent.com/aida-public/AB6AXuCMG-JPJMHg27wIWz3UY5IGcPC9xQR_cnd41O3KzZQ2eEl1DvMXpVQtzVFQQCkMcGBfX4oWFFP3qnkRTXSjYxo4qUwAGnnNLAYNKu-M3wBu2Ef_eeLXroUDk6BiBwD4Bd5qMeKJ-lVYUDwRdkHbYRt_HUmoAEtfDvqqATwMjYlTImBVALBUVPSkvGBOhl-7ABrJPABhDMOnQIAbNcNhQ6x7Lj36gCdQfU7iLyTwEBpFM5Xa3R_mm32PX1buIKiyfQnTP8TaDRixO0S0',
+    audit:[['14:32Z','Chief Eng. Davis','Job submitted for review'],['12:15Z','2nd Eng. Miller','Measurements recorded'],['08:00Z','Storekeeper','Parts withdrawn from inventory']]
+  },
+  {
+    id:'8845', label:'Job #8845-C', title:'Bow Thruster Lube Oil Change',
+    status:'ROUTINE', priority:'ROUTINE', engineer:'2nd Eng. Miller', ago:'4h ago',
+    date:'2023-10-27 10:15Z', hours:5200, wear:null, wearLimit:null,
+    imgBefore:'https://lh3.googleusercontent.com/aida-public/AB6AXuCpFdFOlc8Xd34iHE-ZZW1eM0aY31FBn2IuRfRXQtWGTDoxpwdyo6DsNnf3p_1pvV_MwUUEpOuWau36r96UZHyJc3tCP7NoOcUu4WITxC6fsJOdNfStNVmmeRAzt8lwof_Fa8YKdHC3SONAxH4tdRqa2EOoOorgHB6AqkZRqifpCtOIfz4Wk3QVlDJ9dULTWpOcxBsVxQVmlvb6Jzi8ziahFWabvd3H5yHhoHF1hSyA4fUQ1CdSkF4avWBoGIqHw0d79ycHj93E9Hx7',
+    imgAfter:'https://lh3.googleusercontent.com/aida-public/AB6AXuCMG-JPJMHg27wIWz3UY5IGcPC9xQR_cnd41O3KzZQ2eEl1DvMXpVQtzVFQQCkMcGBfX4oWFFP3qnkRTXSjYxo4qUwAGnnNLAYNKu-M3wBu2Ef_eeLXroUDk6BiBwD4Bd5qMeKJ-lVYUDwRdkHbYRt_HUmoAEtfDvqqATwMjYlTImBVALBUVPSkvGBOhl-7ABrJPABhDMOnQIAbNcNhQ6x7Lj36gCdQfU7iLyTwEBpFM5Xa3R_mm32PX1buIKiyfQnTP8TaDRixO0S0',
+    audit:[['10:15Z','2nd Eng. Miller','Job submitted'],['08:30Z','2nd Eng. Miller','Oil sample taken']]
+  },
+  {
+    id:'8848', label:'Job #8848-B', title:'Aft Winch Brake Calibration',
+    status:'ROUTINE', priority:'ROUTINE', engineer:'3rd Eng. Lee', ago:'1d ago',
+    date:'2023-10-26 09:00Z', hours:8100, wear:null, wearLimit:null,
+    imgBefore:'https://lh3.googleusercontent.com/aida-public/AB6AXuCpFdFOlc8Xd34iHE-ZZW1eM0aY31FBn2IuRfRXQtWGTDoxpwdyo6DsNnf3p_1pvV_MwUUEpOuWau36r96UZHyJc3tCP7NoOcUu4WITxC6fsJOdNfStNVmmeRAzt8lwof_Fa8YKdHC3SONAxH4tdRqa2EOoOorgHB6AqkZRqifpCtOIfz4Wk3QVlDJ9dULTWpOcxBsVxQVmlvb6Jzi8ziahFWabvd3H5yHhoHF1hSyA4fUQ1CdSkF4avWBoGIqHw0d79ycHj93E9Hx7',
+    imgAfter:'https://lh3.googleusercontent.com/aida-public/AB6AXuCMG-JPJMHg27wIWz3UY5IGcPC9xQR_cnd41O3KzZQ2eEl1DvMXpVQtzVFQQCkMcGBfX4oWFFP3qnkRTXSjYxo4qUwAGnnNLAYNKu-M3wBu2Ef_eeLXroUDk6BiBwD4Bd5qMeKJ-lVYUDwRdkHbYRt_HUmoAEtfDvqqATwMjYlTImBVALBUVPSkvGBOhl-7ABrJPABhDMOnQIAbNcNhQ6x7Lj36gCdQfU7iLyTwEBpFM5Xa3R_mm32PX1buIKiyfQnTP8TaDRixO0S0',
+    audit:[['09:00Z','3rd Eng. Lee','Job submitted'],['07:45Z','3rd Eng. Lee','Brake tension measured']]
+  }
+];
+
+let activeJob = 0;
+let approvedJobs = new Set();
+
+// ── TOAST ────────────────────────────────────────────────
+function showToast(msg, type='success') {
+  const c=document.getElementById('toast');const el=document.createElement('div');
+  el.className=`toast-item ${type}`;
+  const icons={success:'check_circle',warning:'warning',error:'error',info:'info'};
+  el.innerHTML=`<span class="material-symbols-outlined text-[18px]">${icons[type]||'info'}</span><span>${msg}</span>`;
+  c.appendChild(el);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('show')));
+  setTimeout(()=>{el.classList.remove('show');setTimeout(()=>el.remove(),400);},3500);
+}
+
+// ── RENDER JOB LIST ───────────────────────────────────────
+function renderJobList() {
+  const list = document.getElementById('job-list');
+  list.innerHTML = jobs.map((j,i)=>{
+    const isActive = i===activeJob;
+    const isApproved = approvedJobs.has(j.id);
+    const statusColor = j.status==='OVERDUE' ? '#ffb4ab' : '#ffd393';
+    const statusBg = j.status==='OVERDUE' ? 'bg-[#93000a]' : 'bg-[#ffba43]/20';
+    return `<button onclick="selectJob(${i})" class="job-card w-full text-left bg-[#1a1f2f] border ${isActive?'border-[#00d1ff] border-2':'border-[#3c494e]'} rounded p-4 flex flex-col gap-2 transition-all hover:border-[#859399] ${isApproved?'opacity-50':''}">
+      ${isActive?'<div class="absolute inset-0 bg-[#00d1ff]/5 rounded pointer-events-none"></div>':''}
+      <div class="flex justify-between items-start">
+        <span class="font-['Space_Grotesk'] text-xs font-bold text-[#00d1ff] uppercase">${j.label}</span>
+        ${isApproved
+          ? '<span class="font-[\'Space_Grotesk\'] text-[10px] text-[#a4e6ff] bg-[#a4e6ff]/10 px-2 py-0.5 rounded uppercase tracking-widest">✓ APPROVED</span>'
+          : `<span class="font-['Space_Grotesk'] text-[10px] ${statusColor==='#ffb4ab'?'text-[#ffb4ab] bg-[#93000a]':'text-[#003543] bg-[#ffba43]'} px-2 py-0.5 rounded uppercase tracking-widest">${j.status}</span>`}
+      </div>
+      <h3 class="text-sm font-medium text-[#dee1f7] leading-tight">${j.title}</h3>
+      <div class="flex justify-between items-end">
+        <span class="text-xs text-[#bbc9cf] flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">person</span>${j.engineer}</span>
+        <span class="font-['Space_Grotesk'] text-xs text-[#859399]">${j.ago}</span>
+      </div>
+    </button>`;
+  }).join('');
+}
+
+// ── SELECT JOB ───────────────────────────────────────────
+function selectJob(i) {
+  activeJob = i;
+  renderJobList();
+  renderDetail();
+}
+
+// ── RENDER DETAIL ────────────────────────────────────────
+function renderDetail() {
+  const j = jobs[activeJob];
+  const isApproved = approvedJobs.has(j.id);
+  const wearPct = j.wear ? Math.round((j.wear/j.wearLimit)*100) : 0;
+  const wearColor = wearPct > 75 ? '#ffb4ab' : '#a4e6ff';
+
+  document.getElementById('detail-panel').innerHTML = `
+    <div class="flex justify-between items-start border-b border-[#3c494e] pb-4">
+      <div>
+        <h2 class="font-['Space_Grotesk'] text-2xl font-bold text-[#dee1f7] mb-2 leading-tight">${j.title}</h2>
+        <div class="flex gap-3 flex-wrap">
+          <span class="font-['Space_Grotesk'] text-xs font-bold text-[#a4e6ff] bg-[#a4e6ff]/10 px-3 py-1 rounded border border-[#a4e6ff]/20 uppercase tracking-widest">${j.label}</span>
+          <span class="font-['Space_Grotesk'] text-xs font-bold text-[#ffb4ab] bg-[#93000a] px-3 py-1 rounded uppercase tracking-widest">PRIORITY: ${j.priority}</span>
+          ${isApproved ? '<span class="font-[\'Space_Grotesk\'] text-xs font-bold text-[#a4e6ff] bg-[#a4e6ff]/20 px-3 py-1 rounded border border-[#a4e6ff] uppercase tracking-widest">✓ APPROVED</span>' : ''}
+        </div>
+      </div>
+      <div class="text-right shrink-0 ml-4">
+        <span class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest block mb-1">SUBMITTED BY</span>
+        <span class="text-sm text-[#dee1f7] block">${j.engineer}</span>
+        <span class="font-['Space_Grotesk'] text-xs text-[#859399] block mt-1">${j.date}</span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1">
+      <!-- Photos -->
+      <div class="md:col-span-2 bg-[#0F172A] border border-[#3c494e] rounded p-4">
+        <h3 class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest flex items-center gap-2 mb-3">
+          <span class="material-symbols-outlined text-[18px]">photo_library</span> VISUAL EVIDENCE <span class="text-[#3c494e]">— click to enlarge</span>
+        </h3>
+        <div class="flex gap-4 h-52">
+          <div class="flex-1 relative rounded border border-[#3c494e] overflow-hidden cursor-pointer group" onclick="openLightbox('${j.imgBefore}','BEFORE MAINTENANCE')">
+            <img src="${j.imgBefore}" alt="Before" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"/>
+            <div class="absolute top-2 left-2 bg-[#0e1322]/80 font-['Space_Grotesk'] text-[10px] text-[#dee1f7] px-2 py-0.5 rounded backdrop-blur uppercase tracking-widest">BEFORE</div>
+            <div class="absolute inset-0 bg-[#a4e6ff]/0 group-hover:bg-[#a4e6ff]/5 transition-colors flex items-center justify-center">
+              <span class="material-symbols-outlined text-white opacity-0 group-hover:opacity-100 transition-opacity text-[32px]">zoom_in</span>
+            </div>
+          </div>
+          <div class="flex-1 relative rounded border border-[#3c494e] overflow-hidden cursor-pointer group" onclick="openLightbox('${j.imgAfter}','AFTER MAINTENANCE')">
+            <img src="${j.imgAfter}" alt="After" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"/>
+            <div class="absolute top-2 left-2 bg-[#00d1ff] font-['Space_Grotesk'] text-[10px] text-[#00566a] px-2 py-0.5 rounded uppercase tracking-widest">AFTER</div>
+            <div class="absolute inset-0 bg-[#a4e6ff]/0 group-hover:bg-[#a4e6ff]/5 transition-colors flex items-center justify-center">
+              <span class="material-symbols-outlined text-white opacity-0 group-hover:opacity-100 transition-opacity text-[32px]">zoom_in</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Readings -->
+      <div class="bg-[#0F172A] border border-[#3c494e] rounded p-4">
+        <h3 class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest flex items-center gap-2 mb-4"><span class="material-symbols-outlined text-[18px]">speed</span> COUNTER READINGS</h3>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <span class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest block mb-1">ENGINE HOURS</span>
+            <span class="font-['Space_Grotesk'] text-[28px] font-bold text-[#a4e6ff] block leading-none">${j.hours.toLocaleString()}</span>
+            <span class="text-xs text-[#859399] block mt-1">+250 since last check</span>
+          </div>
+          ${j.wear ? `<div>
+            <span class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest block mb-1">CYLINDER WEAR</span>
+            <span class="font-['Space_Grotesk'] text-[28px] font-bold block leading-none" style="color:${wearColor}">${j.wear}<span class="text-base">mm</span></span>
+            <span class="text-xs text-[#859399] block mt-1">Limit: ${j.wearLimit}mm</span>
+            <div class="mt-2 h-1.5 bg-[#2f3445] rounded overflow-hidden"><div class="h-full rounded transition-all duration-1000" style="width:${wearPct}%;background:${wearColor}"></div></div>
+            <span class="font-['Space_Grotesk'] text-[10px] mt-0.5 block" style="color:${wearColor}">${wearPct}% of limit</span>
+          </div>` : '<div><span class="font-[\'Space_Grotesk\'] text-[10px] text-[#859399] uppercase tracking-widest block mb-1">WEAR CHECK</span><span class="text-sm text-[#bbc9cf]">N/A for this job type</span></div>'}
+        </div>
+      </div>
+
+      <!-- Audit Log -->
+      <div class="bg-[#0F172A] border border-[#3c494e] rounded p-4">
+        <h3 class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest flex items-center gap-2 mb-4"><span class="material-symbols-outlined text-[18px]">history</span> AUDIT LOG</h3>
+        <div class="flex flex-col gap-3 relative before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-[2px] before:bg-[#3c494e]">
+          ${j.audit.map((a,ai)=>`
+          <div class="flex items-start gap-3 relative z-10">
+            <div class="w-6 h-6 rounded-full bg-[#0e1322] border-2 ${ai===0?'border-[#a4e6ff]':'border-[#3c494e]'} flex-shrink-0 mt-0.5"></div>
+            <div>
+              <p class="text-sm text-[#dee1f7]">${a[2]}</p>
+              <span class="font-['Space_Grotesk'] text-[11px] text-[#859399]">${a[0]} — ${a[1]}</span>
+            </div>
+          </div>`).join('')}
+          ${isApproved ? `
+          <div class="flex items-start gap-3 relative z-10">
+            <div class="w-6 h-6 rounded-full bg-[#a4e6ff]/20 border-2 border-[#a4e6ff] flex-shrink-0 mt-0.5 flex items-center justify-center">
+              <span class="material-symbols-outlined text-[12px] text-[#a4e6ff]">check</span>
+            </div>
+            <div>
+              <p class="text-sm text-[#a4e6ff]">Approved by Technical Manager</p>
+              <span class="font-['Space_Grotesk'] text-[11px] text-[#859399]">Just now — Tech. Manager</span>
+            </div>
+          </div>` : ''}
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex gap-4 pt-4 border-t border-[#3c494e]">
+      <button onclick="openClarif()" ${isApproved?'disabled':''} class="flex-1 h-16 bg-[#1a1f2f] border-2 border-[#3c494e] hover:border-[#a4e6ff] text-[#dee1f7] font-['Space_Grotesk'] text-xs font-bold uppercase tracking-widest rounded transition-all flex items-center justify-center gap-2 ${isApproved?'opacity-40 cursor-not-allowed':''}">
+        <span class="material-symbols-outlined">help</span> REQUEST CLARIFICATION
+      </button>
+      <button onclick="openApproveModal()" ${isApproved?'disabled':''} class="flex-1 h-16 ${isApproved?'bg-[#a4e6ff]/30 cursor-not-allowed':'bg-[#a4e6ff] approve-btn hover:bg-[#b7eaff] active:scale-[0.98]'} text-[#003543] font-['Space_Grotesk'] text-xs font-bold uppercase tracking-widest rounded transition-all flex items-center justify-center gap-2">
+        <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">${isApproved?'verified':'check_circle'}</span>
+        ${isApproved ? 'APPROVED ✓' : 'APPROVE MAINTENANCE'}
+      </button>
+    </div>
+  `;
+}
+
+// ── APPROVE MODAL ────────────────────────────────────────
+function openApproveModal() {
+  const j = jobs[activeJob];
+  document.getElementById('approve-modal-subtitle').textContent = j.title;
+  document.getElementById('confirm-job').textContent = j.label;
+  document.getElementById('confirm-by').textContent = j.engineer;
+  document.getElementById('confirm-status').textContent = j.priority;
+  document.getElementById('confirm-status').style.color = j.priority==='CRITICAL'?'#ffb4ab':'#ffd393';
+  document.getElementById('approve-modal').classList.add('open');
+}
+function closeApproveModal() {
+  document.getElementById('approve-modal').classList.remove('open');
+}
+function confirmApprove() {
+  const j = jobs[activeJob];
+  closeApproveModal();
+  approvedJobs.add(j.id);
+  renderJobList();
+  renderDetail();
+  showToast(`${j.label} approved — Audit log updated`, 'success');
+  // Update critical badge
+  const remaining = jobs.filter(j2=>!approvedJobs.has(j2.id)&&j2.priority==='CRITICAL').length;
+  const badge = document.getElementById('critical-badge');
+  badge.textContent = remaining > 0 ? `${remaining} CRITICAL` : 'ALL CLEAR';
+  if (remaining===0) badge.style.background='#a4e6ff', badge.style.color='#003543';
+}
+
+// ── CLARIFICATION MODAL ──────────────────────────────────
+function openClarif() {
+  const j = jobs[activeJob];
+  document.getElementById('clarif-job-label').textContent = `${j.label} — ${j.title}`;
+  document.getElementById('clarif-modal').classList.add('open');
+}
+function closeClarifModal() {
+  document.getElementById('clarif-modal').classList.remove('open');
+}
+function sendClarif() {
+  const msg = document.getElementById('clarif-msg').value.trim();
+  if (!msg) { showToast('Please enter a message', 'error'); return; }
+  closeClarifModal();
+  showToast('Clarification sent to ' + jobs[activeJob].engineer, 'warning');
+  document.getElementById('clarif-msg').value = '';
+}
+function setTemplate(txt) {
+  document.getElementById('clarif-msg').value = txt;
+}
+
+// ── LIGHTBOX ─────────────────────────────────────────────
+function openLightbox(src, label) {
+  document.getElementById('lb-img').src = src;
+  document.getElementById('lb-label').textContent = label;
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+}
+
+// ── INIT ─────────────────────────────────────────────────
+renderJobList();
+renderDetail();
+</script>
+</body>
+</html>

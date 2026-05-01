@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Fleet Overview - Maritime Assistant</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400&display=swap" rel="stylesheet"/>
+<script src="i18n.js" defer></script>
+<script id="tailwind-config">
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "surface-container-high":"#25293a","inverse-surface":"#dee1f7","error-container":"#93000a","surface-container":"#1a1f2f","on-surface-variant":"#bbc9cf","secondary-fixed-dim":"#ffba43","surface-bright":"#343949","outline-variant":"#3c494e","primary-container":"#00d1ff","on-secondary-fixed-variant":"#614000","secondary-fixed":"#ffddaf","on-background":"#dee1f7","tertiary-container":"#ffaba0","on-error":"#690005","on-primary-container":"#00566a","primary":"#a4e6ff","secondary":"#ffd393","primary-fixed":"#b7eaff","surface-container-highest":"#2f3445","surface-variant":"#2f3445","on-tertiary-fixed-variant":"#930005","on-tertiary-fixed":"#410001","on-primary-fixed-variant":"#004e60","surface-dim":"#0e1322","inverse-on-surface":"#2b3040","on-secondary":"#432c00","error":"#ffb4ab","inverse-primary":"#00677f","on-secondary-fixed":"#281800","tertiary-fixed":"#ffdad5","surface-container-lowest":"#090e1c","tertiary":"#ffd2cc","background":"#0e1322","on-secondary-container":"#694600","outline":"#859399","surface-container-low":"#161b2b","surface":"#0e1322","on-tertiary":"#690003","tertiary-fixed-dim":"#ffb4aa","on-error-container":"#ffdad6","surface-tint":"#4cd6ff","primary-fixed-dim":"#4cd6ff","on-surface":"#dee1f7","on-primary-fixed":"#001f28","secondary-container":"#fdaf00","on-primary":"#003543","on-tertiary-container":"#a20007"
+      },
+      borderRadius: {"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},
+      spacing: {"widget-gap":"1rem","touch-min":"48px","touch-opt":"64px","margin-page":"2rem","gutter":"1.5rem"},
+      fontFamily: {"body-lg":["Inter"],"label-caps":["Space Grotesk"],"data-mono":["Space Grotesk"],"body-sm":["Inter"],"display-lg":["Space Grotesk"],"headline-md":["Space Grotesk"]},
+      fontSize: {
+        "body-lg":["18px",{"lineHeight":"1.6","fontWeight":"400"}],
+        "label-caps":["12px",{"lineHeight":"1.0","letterSpacing":"0.1em","fontWeight":"700"}],
+        "data-mono":["20px",{"lineHeight":"1.0","letterSpacing":"0.05em","fontWeight":"500"}],
+        "body-sm":["14px",{"lineHeight":"1.5","fontWeight":"400"}],
+        "display-lg":["48px",{"lineHeight":"1.1","letterSpacing":"-0.02em","fontWeight":"700"}],
+        "headline-md":["24px",{"lineHeight":"1.2","fontWeight":"600"}]
+      }
+    }
+  }
+}
+</script>
+<style>
+body { background-color:#0e1322; color:#dee1f7; margin:0; padding:0; display:flex; height:100vh; overflow:hidden; }
+.widget { background-color:#1a1f2f; border:1px solid #2f3445; border-radius:0.125rem; padding:1.5rem; position:relative; }
+.btn-primary { background-color:#a4e6ff; color:#003543; border-radius:0.125rem; display:flex; align-items:center; justify-content:center; height:64px; font-family:'Space Grotesk'; font-size:12px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; transition:all 0.2s; border-bottom:3px solid #00566a; cursor:pointer; }
+.btn-primary:active { transform:translateY(2px); border-bottom-width:1px; }
+.btn-secondary { background-color:transparent; color:#a4e6ff; border:2px solid #a4e6ff; border-radius:0.125rem; display:flex; align-items:center; justify-content:center; height:64px; font-family:'Space Grotesk'; font-size:12px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; transition:all 0.2s; cursor:pointer; }
+.btn-secondary:hover { background-color:rgba(164,230,255,0.1); }
+
+/* Toast */
+#toast { position:fixed; bottom:2rem; right:2rem; z-index:9999; display:flex; flex-direction:column; gap:0.5rem; pointer-events:none; }
+.toast-item { background:#1a1f2f; border:1px solid #3c494e; border-radius:0.25rem; padding:0.75rem 1.25rem; font-family:'Space Grotesk'; font-size:12px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; display:flex; align-items:center; gap:0.75rem; opacity:0; transform:translateX(100%); transition:all 0.35s cubic-bezier(.4,0,.2,1); pointer-events:auto; min-width:280px; }
+.toast-item.show { opacity:1; transform:translateX(0); }
+.toast-item.success { border-left:3px solid #a4e6ff; color:#a4e6ff; }
+.toast-item.warning { border-left:3px solid #ffba43; color:#ffba43; }
+.toast-item.error { border-left:3px solid #ffb4ab; color:#ffb4ab; }
+
+/* Notification Panel */
+#notif-panel { position:fixed; top:4rem; right:0; width:360px; background:#0e1322; border-left:1px solid #3c494e; border-bottom:1px solid #3c494e; z-index:200; transform:translateX(100%); transition:transform 0.3s ease; height:calc(100vh - 4rem); overflow-y:auto; }
+#notif-panel.open { transform:translateX(0); }
+
+/* Map tooltip */
+.map-pin-label { position:absolute; background:#0e1322; border:1px solid #a4e6ff; border-radius:0.25rem; padding:0.35rem 0.65rem; font-family:'Space Grotesk'; font-size:10px; font-weight:700; color:#a4e6ff; pointer-events:none; white-space:nowrap; opacity:0; transition:opacity 0.2s; transform:translate(-50%,-110%); }
+.map-pin:hover .map-pin-label { opacity:1; }
+
+/* Sync spin */
+@keyframes spin { to { transform:rotate(360deg); } }
+.spinning { animation:spin 0.8s linear infinite; display:inline-block; }
+
+/* Vessel detail drawer */
+#vessel-drawer { position:fixed; top:4rem; right:0; width:400px; background:#0e1322; border-left:1px solid #3c494e; z-index:200; transform:translateX(100%); transition:transform 0.3s ease; height:calc(100vh - 4rem); overflow-y:auto; }
+#vessel-drawer.open { transform:translateX(0); }
+
+/* Overlay */
+.overlay { position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:190; display:none; }
+.overlay.show { display:block; }
+
+/* Search dropdown */
+#search-results { position:absolute; top:100%; left:0; right:0; background:#1a1f2f; border:1px solid #3c494e; border-top:none; border-radius:0 0 0.25rem 0.25rem; z-index:100; display:none; }
+#search-results.show { display:block; }
+</style>
+</head>
+<body class="font-body-lg text-body-lg">
+
+<!-- OVERLAY -->
+<div class="overlay" id="overlay" onclick="closeAllPanels()"></div>
+
+<!-- TOAST CONTAINER -->
+<div id="toast"></div>
+
+<!-- NOTIFICATION PANEL -->
+<div id="notif-panel">
+  <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800 sticky top-0 bg-[#0e1322]">
+    <span class="font-['Space_Grotesk'] font-bold text-xs tracking-widest uppercase text-cyan-400">Notifications</span>
+    <button onclick="toggleNotif()" class="text-slate-400 hover:text-white p-1"><span class="material-symbols-outlined text-[20px]">close</span></button>
+  </div>
+  <div class="p-4 space-y-3">
+    <!-- Unread -->
+    <div class="bg-error-container/20 border border-[#ffb4ab] rounded p-3 flex gap-3">
+      <span class="material-symbols-outlined text-[#ffb4ab] text-[20px] mt-0.5">warning</span>
+      <div>
+        <p class="font-['Space_Grotesk'] text-xs font-bold text-[#ffb4ab] uppercase mb-1">Weather Alert</p>
+        <p class="text-sm text-[#bbc9cf]">Oceanic Voyager — Severe weather Sector 4. Route deviation required.</p>
+        <p class="text-[10px] text-[#859399] mt-1 font-['Space_Grotesk']">2 MIN AGO</p>
+      </div>
+    </div>
+    <div class="bg-[#1a1f2f] border border-[#3c494e] rounded p-3 flex gap-3">
+      <span class="material-symbols-outlined text-[#ffba43] text-[20px] mt-0.5">inventory_2</span>
+      <div>
+        <p class="font-['Space_Grotesk'] text-xs font-bold text-[#ffba43] uppercase mb-1">Critical Stock</p>
+        <p class="text-sm text-[#bbc9cf]">FLTR-092-B stock reached 0. Auto-requisition created.</p>
+        <p class="text-[10px] text-[#859399] mt-1 font-['Space_Grotesk']">14 MIN AGO</p>
+      </div>
+    </div>
+    <div class="bg-[#1a1f2f] border border-[#3c494e] rounded p-3 flex gap-3">
+      <span class="material-symbols-outlined text-[#a4e6ff] text-[20px] mt-0.5">engineering</span>
+      <div>
+        <p class="font-['Space_Grotesk'] text-xs font-bold text-[#a4e6ff] uppercase mb-1">PMS Approval</p>
+        <p class="text-sm text-[#bbc9cf]">Job #8842-A submitted by Chief Eng. Davis. Awaiting review.</p>
+        <p class="text-[10px] text-[#859399] mt-1 font-['Space_Grotesk']">2 HR AGO</p>
+      </div>
+    </div>
+    <div class="bg-[#1a1f2f] border border-[#3c494e] rounded p-3 flex gap-3">
+      <span class="material-symbols-outlined text-[#ffb4ab] text-[20px] mt-0.5">sync_problem</span>
+      <div>
+        <p class="font-['Space_Grotesk'] text-xs font-bold text-[#ffb4ab] uppercase mb-1">Sync Failed</p>
+        <p class="text-sm text-[#bbc9cf]">MV Pacific — Last sync 4 hours ago. Connection lost.</p>
+        <p class="text-[10px] text-[#859399] mt-1 font-['Space_Grotesk']">4 HR AGO</p>
+      </div>
+    </div>
+    <div class="bg-[#1a1f2f] border border-[#3c494e] rounded p-3 flex gap-3">
+      <span class="material-symbols-outlined text-[#a4e6ff] text-[20px] mt-0.5">check_circle</span>
+      <div>
+        <p class="font-['Space_Grotesk'] text-xs font-bold text-[#a4e6ff] uppercase mb-1">Sync Complete</p>
+        <p class="text-sm text-[#bbc9cf]">MV Nordic — All data synchronized successfully.</p>
+        <p class="text-[10px] text-[#859399] mt-1 font-['Space_Grotesk']">5 HR AGO</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VESSEL DETAIL DRAWER -->
+<div id="vessel-drawer">
+  <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800 sticky top-0 bg-[#0e1322]">
+    <span id="drawer-title" class="font-['Space_Grotesk'] font-bold text-xs tracking-widest uppercase text-cyan-400">VESSEL DETAIL</span>
+    <button onclick="closeVesselDrawer()" class="text-slate-400 hover:text-white p-1"><span class="material-symbols-outlined text-[20px]">close</span></button>
+  </div>
+  <div id="drawer-content" class="p-5 space-y-4"></div>
+</div>
+
+<!-- SideNavBar -->
+<nav id="sidenav" class="bg-slate-950 font-['Space_Grotesk'] text-sm font-medium w-64 border-r border-slate-800 flex flex-col h-screen fixed left-0 top-0 pt-20 pb-4 z-40 hidden md:flex">
+  <div class="px-6 mb-8 mt-4 flex items-center gap-3">
+    <div class="w-10 h-10 bg-[#25293a] rounded-full overflow-hidden flex-shrink-0">
+      <img alt="Ship" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBHjb4rDm9fKNY979NCtnIk5VmcBg3mTpQtsuOtnpu-0mzwfzymGDnaL4pidRSCzpvxFXFiw_IkD_WTNvhP983c8JyQNKIz37CuJASiUp9-bxrBME8AsT5hbZO0KTqVjzU28kFvo22_qew6IMrlXYTgGHMYD9qtlms7KtlkvUOLq1DtZIWQwTLHcLh7K3751c493y0hw32TWH1HLfcgkjG5yYQ6vRkaLx0c3n76KiGopilvV49JzUzcAT9jEYs7LAvPhtLrOssvrzm3"/>
+    </div>
+    <div>
+      <div class="text-cyan-400 font-bold tracking-wider uppercase text-xs">BRIDGE CONTROL</div>
+      <div class="text-slate-500 text-xs">Vessel ERP v4.2</div>
+    </div>
+  </div>
+  <div class="flex-1 overflow-y-auto mt-4 space-y-1">
+    <a class="flex items-center gap-4 px-6 h-12 bg-cyan-500/10 text-cyan-400 border-r-4 border-cyan-400 transition-all duration-200 w-full" href="index.html">
+      <span class="material-symbols-outlined text-[24px]">directions_boat</span><span data-i18n="nav_fleet">Fleet Overview</span>
+    </a>
+    <a class="flex items-center gap-4 px-6 h-12 text-slate-500 hover:bg-slate-900 hover:text-slate-200 transition-all duration-200 w-full" href="pms.html">
+      <span class="material-symbols-outlined text-[24px]">engineering</span><span data-i18n="nav_pms">PMS Approvals</span>
+    </a>
+    <a class="flex items-center gap-4 px-6 h-12 text-slate-500 hover:bg-slate-900 hover:text-slate-200 transition-all duration-200 w-full" href="inventory.html">
+      <span class="material-symbols-outlined text-[24px]">inventory_2</span><span data-i18n="nav_inventory">Inventory</span>
+    </a>
+    <a class="flex items-center gap-4 px-6 h-12 text-slate-500 hover:bg-slate-900 hover:text-slate-200 transition-all duration-200 w-full" href="sync.html">
+      <span class="material-symbols-outlined text-[24px]">sync</span><span data-i18n="nav_sync">Sync Control</span>
+    </a>
+  </div>
+  <div class="mt-auto space-y-1 pt-4 border-t border-slate-800">
+    <a class="flex items-center gap-4 px-6 h-12 text-slate-500 hover:bg-slate-900 hover:text-slate-200 transition-all duration-200 w-full" href="#">
+      <span class="material-symbols-outlined text-[24px]">analytics</span><span data-i18n="nav_diagnostics">Diagnostics</span>
+    </a>
+    <a class="flex items-center gap-4 px-6 h-12 text-slate-500 hover:bg-slate-900 hover:text-slate-200 transition-all duration-200 w-full" href="#">
+      <span class="material-symbols-outlined text-[24px]">logout</span><span data-i18n="nav_logout">Logout</span>
+    </a>
+  </div>
+</nav>
+
+<!-- Main Content -->
+<div class="flex-1 flex flex-col ml-0 md:ml-64 w-full relative h-screen">
+  <!-- TopAppBar -->
+  <header class="bg-slate-950 text-cyan-400 font-['Space_Grotesk'] tracking-wider uppercase border-b-2 border-slate-800 flex justify-between items-center h-16 w-full px-6 z-50 absolute top-0">
+    <div class="flex items-center gap-4">
+      <button class="md:hidden text-cyan-400 hover:bg-slate-800/50 p-2 rounded" onclick="toggleMobileNav()">
+        <span class="material-symbols-outlined">menu</span>
+      </button>
+      <div class="text-lg font-black tracking-tighter" data-i18n="app_title">MARITIME ASSISTANT</div>
+    </div>
+    <div class="flex items-center gap-4">
+      <!-- Search -->
+      <div class="relative hidden sm:block w-64">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">search</span>
+        <input id="vessel-search" autocomplete="off" data-i18n-placeholder="search_placeholder" class="w-full bg-slate-900 border border-slate-700 text-cyan-400 text-xs py-2 pl-9 pr-4 rounded-sm focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 font-['Space_Grotesk'] tracking-widest placeholder-slate-600" placeholder="SEARCH VESSELS..." type="text" oninput="handleSearch(this.value)" onblur="setTimeout(()=>hideSearch(),200)"/>
+        <div id="search-results" class="search-results">
+          <!-- populated by JS -->
+        </div>
+      </div>
+      <div class="flex items-center gap-1">
+        <button id="notif-btn" onclick="toggleNotif()" class="text-slate-400 hover:bg-slate-800/50 hover:text-cyan-300 active:scale-95 transition-transform p-2 rounded-sm relative">
+          <span class="material-symbols-outlined">notifications</span>
+          <span id="notif-badge" class="absolute top-1 right-1 w-2 h-2 bg-[#ffb4ab] rounded-full"></span>
+        </button>
+        <button class="text-slate-400 hover:bg-slate-800/50 hover:text-cyan-300 active:scale-95 transition-transform p-2 rounded-sm">
+          <span class="material-symbols-outlined">settings</span>
+        </button>
+        <button class="text-slate-400 hover:bg-slate-800/50 hover:text-cyan-300 active:scale-95 transition-transform p-2 rounded-sm" onclick="showToast('Dokümantasyon yakında eklenecek', 'info')">
+          <span class="material-symbols-outlined">help_outline</span>
+        </button>
+      </div>
+      <div class="w-8 h-8 rounded border border-slate-700 overflow-hidden ml-1 cursor-pointer hover:border-cyan-400 transition-colors" onclick="openProfilePanel()" title="User Profile">
+        <img alt="Officer" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBbpX6Ji7BpIXSo0PwNZA5002iA_nC5k7Aqpwdw44hOptp8J_i2G6HP5sjcL8cb-5OkS4KO0LVzRAtobhPssLQHuB2MXPIdzvbp8z38crhWGLPBmqrTEen2dJpNOEtN90aOVjEfEjgyo__Ra0Gkuq9q19o_klP1Ca8uIszwF1HfGRIm29Ua16AdASkJpmUqjfjpmaooX68k2APgad12tohPHMNP0ALK62wEizwoVixnODmUvRarFCY3AOfAL9c3UcN_8fgZPmgr4hkf"/>
+      </div>
+    </div>
+  </header>
+
+  <!-- Canvas -->
+  <main class="flex-1 overflow-y-auto pt-20 pb-8 px-6 lg:px-8 bg-[#0e1322]">
+    <div class="max-w-7xl mx-auto space-y-4">
+
+      <!-- Alert Banner -->
+      <div id="alert-banner" class="w-full bg-[#93000a] border-l-4 border-[#ffb4ab] text-[#ffdad6] p-4 rounded-sm flex items-center justify-between mb-6 transition-all duration-500">
+        <div class="flex items-center gap-4">
+          <span class="material-symbols-outlined text-[32px] text-[#ffb4ab]">warning</span>
+          <div>
+            <div class="font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase text-[#ffb4ab] mb-1">URGENT RISK ALERT</div>
+            <div class="text-sm">Vessel 'Oceanic Voyager' reporting severe weather warning in Sector 4. Route deviation required.</div>
+          </div>
+        </div>
+        <button id="ack-btn" onclick="ackAlert()" class="w-20 h-12 bg-transparent border border-[#ffb4ab] text-[#ffb4ab] hover:bg-[#ffb4ab] hover:text-[#690005] transition-colors flex items-center justify-center font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase rounded-sm">ACK</button>
+      </div>
+
+      <!-- KPI Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+        <!-- KPI 1 -->
+        <div class="widget flex flex-col justify-between h-32 cursor-pointer hover:border-[#a4e6ff] hover:bg-[#25293a] transition-all group" onclick="showToast('24 vessel aktif — Fleet Overview detayı', 'success')">
+          <div class="flex justify-between items-start">
+            <span class="font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase text-[#bbc9cf]">TOTAL VESSELS</span>
+            <span class="material-symbols-outlined text-[#859399] group-hover:text-[#a4e6ff] transition-colors">directions_boat</span>
+          </div>
+          <div class="flex items-end justify-between">
+            <span class="font-['Space_Grotesk'] text-[48px] leading-none font-bold text-[#a4e6ff]">24</span>
+            <div class="text-right">
+              <span class="font-['Space_Grotesk'] text-xs font-bold tracking-widest text-[#ffd393]">ACTIVE NOW</span>
+              <div class="text-[10px] text-[#859399] mt-1 font-['Space_Grotesk']">↑ 2 this week</div>
+            </div>
+          </div>
+        </div>
+        <!-- KPI 2 -->
+        <div class="widget flex flex-col justify-between h-32 cursor-pointer hover:border-[#a4e6ff] hover:bg-[#25293a] transition-all group" onclick="window.location.href='pms.html'">
+          <div class="flex justify-between items-start">
+            <span class="font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase text-[#bbc9cf]">ACTIVE JOBS</span>
+            <span class="material-symbols-outlined text-[#859399] group-hover:text-[#a4e6ff] transition-colors">engineering</span>
+          </div>
+          <div class="flex items-end justify-between">
+            <span class="font-['Space_Grotesk'] text-[48px] leading-none font-bold text-[#a4e6ff]">142</span>
+            <div class="w-24 flex flex-col gap-1">
+              <div class="w-full h-2 bg-[#2f3445] rounded-sm overflow-hidden">
+                <div class="h-full bg-[#a4e6ff] transition-all duration-1000" id="jobs-bar" style="width:0%"></div>
+              </div>
+              <span class="text-[10px] text-[#a4e6ff] font-['Space_Grotesk'] text-right">67% completed</span>
+            </div>
+          </div>
+        </div>
+        <!-- KPI 3 -->
+        <div class="widget flex flex-col justify-between h-32 cursor-pointer hover:border-[#ffb4ab] hover:bg-[#25293a] transition-all group" onclick="window.location.href='pms.html'">
+          <div class="flex justify-between items-start">
+            <span class="font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase text-[#bbc9cf]">PENDING APPROVALS</span>
+            <span class="material-symbols-outlined text-[#859399] group-hover:text-[#ffb4ab] transition-colors">fact_check</span>
+          </div>
+          <div class="flex items-end justify-between">
+            <span class="font-['Space_Grotesk'] text-[48px] leading-none font-bold text-[#ffba43]">18</span>
+            <div class="text-right">
+              <span class="font-['Space_Grotesk'] text-xs font-bold tracking-widest text-[#ffb4ab]">3 CRITICAL</span>
+              <div class="text-[10px] text-[#859399] mt-1 font-['Space_Grotesk']">Click to review →</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- Global Map (2 cols) -->
+        <div class="widget lg:col-span-2 min-h-[420px] flex flex-col p-0 overflow-hidden relative">
+          <div class="absolute top-4 left-4 z-10 bg-[#0e1322]/80 backdrop-blur-md px-3 py-2 rounded-sm border border-[#2f3445] flex items-center gap-2">
+            <span class="font-['Space_Grotesk'] text-xs font-bold tracking-widest text-[#a4e6ff] uppercase">GLOBAL FLEET POSITION</span>
+            <span class="flex h-2 w-2 relative"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#a4e6ff] opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-[#a4e6ff]"></span></span>
+          </div>
+          <div class="w-full h-full bg-[#161b2b] relative min-h-[420px]">
+            <img alt="Global Map" class="w-full h-full object-cover opacity-40 mix-blend-luminosity absolute inset-0" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDjS3YCy1nxiw34AOoZh_8nXq_kCpUlcAxBuep8sCjMkeiiGzDWSWyll6GiOlZe8UPY-_HIJsKmngIaLSXcZcg771mFwslgquN-hjP_OI5UG3WOGIBM8s0h98-pqO6FOAVDfmFPSXyVGR1P_pXE347lPHiVMVK6lqsZMKtkISI1nRVM2Gyyp957ZbwOdxditpxT_Q6VwLowIlw7CNWiFiLAd-BMO0byLnLJjqZLINrBmfsLVsrBXI8aJtXl8rGeEhG90QApVmoPWWog"/>
+            <!-- Map Pins -->
+            <div class="map-pin absolute cursor-pointer" style="top:33%;left:25%" onclick="openVesselDrawer('MV NORDIC')">
+              <div class="w-4 h-4 bg-[#a4e6ff] rounded-full shadow-[0_0_12px_#a4e6ff] hover:scale-150 transition-transform"></div>
+              <div class="map-pin-label">MV NORDIC — 100% sync</div>
+            </div>
+            <div class="map-pin absolute cursor-pointer" style="top:50%;left:52%" onclick="openVesselDrawer('MV ATLANTIC')">
+              <div class="w-4 h-4 bg-[#a4e6ff] rounded-full shadow-[0_0_12px_#a4e6ff] hover:scale-150 transition-transform"></div>
+              <div class="map-pin-label">MV ATLANTIC — 100% sync</div>
+            </div>
+            <div class="map-pin absolute cursor-pointer" style="top:66%;right:25%" onclick="openVesselDrawer('MV PACIFIC')">
+              <div class="w-4 h-4 bg-[#ffb4ab] rounded-full shadow-[0_0_12px_#ffb4ab] animate-pulse hover:scale-150 transition-transform"></div>
+              <div class="map-pin-label" style="color:#ffb4ab;border-color:#ffb4ab">MV PACIFIC — OFFLINE</div>
+            </div>
+            <div class="map-pin absolute cursor-pointer" style="bottom:28%;left:34%" onclick="openVesselDrawer('MV BALTIC')">
+              <div class="w-4 h-4 bg-[#ffd393] rounded-full shadow-[0_0_12px_#ffd393] hover:scale-150 transition-transform"></div>
+              <div class="map-pin-label" style="color:#ffd393;border-color:#ffd393">MV BALTIC — Syncing 45%</div>
+            </div>
+          </div>
+          <!-- Map controls -->
+          <div class="absolute bottom-4 right-4 z-10 flex gap-2">
+            <button id="zoom-in" onclick="showToast('Map zoom in (demo)', 'success')" class="w-12 h-12 bg-[#1a1f2f] border border-[#2f3445] text-[#a4e6ff] flex items-center justify-center rounded-sm hover:bg-[#25293a] transition-colors active:scale-95">
+              <span class="material-symbols-outlined">add</span>
+            </button>
+            <button onclick="showToast('Map zoom out (demo)', 'success')" class="w-12 h-12 bg-[#1a1f2f] border border-[#2f3445] text-[#a4e6ff] flex items-center justify-center rounded-sm hover:bg-[#25293a] transition-colors active:scale-95">
+              <span class="material-symbols-outlined">remove</span>
+            </button>
+          </div>
+          <!-- Click hint -->
+          <div class="absolute bottom-4 left-4 z-10">
+            <span class="font-['Space_Grotesk'] text-[10px] text-[#859399] tracking-widest">CLICK PINS FOR DETAILS</span>
+          </div>
+        </div>
+
+        <!-- Sync Status Panel -->
+        <div class="widget flex flex-col h-full min-h-[420px]">
+          <div class="flex justify-between items-center mb-5">
+            <span class="font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase text-[#dee1f7]">SYNC STATUS</span>
+            <span id="sync-icon" class="material-symbols-outlined text-[#a4e6ff] text-[20px]">sync</span>
+          </div>
+          <div class="space-y-3 flex-1 overflow-y-auto pr-1">
+            <!-- Vessel rows — clickable -->
+            <div onclick="openVesselDrawer('MV NORDIC')" class="p-3 border border-[#2f3445] rounded-sm bg-[#161b2b] flex items-center justify-between cursor-pointer hover:border-[#a4e6ff] hover:bg-[#1a1f2f] transition-all group">
+              <div class="flex items-center gap-3">
+                <div class="w-2 h-2 rounded-full bg-[#a4e6ff] shadow-[0_0_5px_#a4e6ff]"></div>
+                <div>
+                  <div class="font-['Space_Grotesk'] text-sm text-[#dee1f7]">MV NORDIC</div>
+                  <div class="text-[10px] text-[#859399]">Last sync: 2m ago</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="font-['Space_Grotesk'] text-xs text-[#a4e6ff]">100%</span>
+                <span class="material-symbols-outlined text-[14px] text-[#859399] group-hover:text-[#a4e6ff] transition-colors">chevron_right</span>
+              </div>
+            </div>
+            <div onclick="openVesselDrawer('MV ATLANTIC')" class="p-3 border border-[#2f3445] rounded-sm bg-[#161b2b] flex items-center justify-between cursor-pointer hover:border-[#a4e6ff] hover:bg-[#1a1f2f] transition-all group">
+              <div class="flex items-center gap-3">
+                <div class="w-2 h-2 rounded-full bg-[#a4e6ff] shadow-[0_0_5px_#a4e6ff]"></div>
+                <div>
+                  <div class="font-['Space_Grotesk'] text-sm text-[#dee1f7]">MV ATLANTIC</div>
+                  <div class="text-[10px] text-[#859399]">Last sync: 15m ago</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="font-['Space_Grotesk'] text-xs text-[#a4e6ff]">100%</span>
+                <span class="material-symbols-outlined text-[14px] text-[#859399] group-hover:text-[#a4e6ff] transition-colors">chevron_right</span>
+              </div>
+            </div>
+            <div onclick="openVesselDrawer('MV PACIFIC')" class="p-3 border border-[#ffb4ab] rounded-sm bg-[#93000a]/20 flex items-center justify-between cursor-pointer hover:bg-[#93000a]/30 transition-all group">
+              <div class="flex items-center gap-3">
+                <div class="w-2 h-2 rounded-full bg-[#ffb4ab] shadow-[0_0_5px_#ffb4ab] animate-pulse"></div>
+                <div>
+                  <div class="font-['Space_Grotesk'] text-sm text-[#ffb4ab]">MV PACIFIC</div>
+                  <div class="text-[10px] text-[#859399]">Last sync: 4h ago</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="font-['Space_Grotesk'] text-xs text-[#ffb4ab]">OFFLINE</span>
+                <span class="material-symbols-outlined text-[14px] text-[#ffb4ab]">chevron_right</span>
+              </div>
+            </div>
+            <div onclick="openVesselDrawer('MV BALTIC')" class="p-3 border border-[#2f3445] rounded-sm bg-[#161b2b] flex items-center justify-between cursor-pointer hover:border-[#ffd393] hover:bg-[#1a1f2f] transition-all group">
+              <div class="flex items-center gap-3">
+                <div class="w-2 h-2 rounded-full bg-[#ffd393] shadow-[0_0_5px_#ffd393]"></div>
+                <div>
+                  <div class="font-['Space_Grotesk'] text-sm text-[#dee1f7]">MV BALTIC</div>
+                  <div class="text-[10px] text-[#859399]">Syncing...</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="font-['Space_Grotesk'] text-xs text-[#ffd393]">45%</span>
+                <span class="material-symbols-outlined text-[14px] text-[#859399] group-hover:text-[#ffd393] transition-colors">chevron_right</span>
+              </div>
+            </div>
+          </div>
+          <!-- Sync progress bar for Baltic -->
+          <div class="mt-3 mb-1">
+            <div class="flex justify-between items-center mb-1">
+              <span class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest">MV Baltic Sync</span>
+              <span id="sync-pct" class="font-['Space_Grotesk'] text-[10px] text-[#ffd393]">45%</span>
+            </div>
+            <div class="w-full h-1 bg-[#2f3445] rounded-full overflow-hidden">
+              <div id="sync-bar" class="h-full bg-[#ffd393] transition-all duration-500" style="width:45%"></div>
+            </div>
+          </div>
+          <div class="mt-4 pt-4 border-t border-[#2f3445]">
+            <button id="force-sync-btn" onclick="forceSync()" class="btn-primary w-full gap-2">
+              <span id="sync-btn-icon" class="material-symbols-outlined text-[18px]">sync</span>
+              <span id="sync-btn-text">FORCE GLOBAL SYNC</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────
+const vessels = {
+  'MV NORDIC': { status:'online', sync:'100%', location:'North Atlantic, 59°N 15°E', speed:'14.2 kn', heading:'245°', jobs:12, crew:24, lastSync:'2 min ago', port:'Rotterdam ETA: 18h' },
+  'MV ATLANTIC': { status:'online', sync:'100%', location:'Mid Atlantic, 42°N 38°W', speed:'16.1 kn', heading:'090°', jobs:8, crew:22, lastSync:'15 min ago', port:'New York ETA: 36h' },
+  'MV PACIFIC': { status:'offline', sync:'OFFLINE', location:'Pacific Ocean, 28°N 142°E', speed:'0.0 kn', heading:'—', jobs:19, crew:20, lastSync:'4h ago', port:'Yokohama ETA: UNKNOWN' },
+  'MV BALTIC': { status:'syncing', sync:'45%', location:'Baltic Sea, 55°N 18°E', speed:'11.8 kn', heading:'180°', jobs:6, crew:18, lastSync:'Syncing...', port:'Helsinki ETA: 6h' }
+};
+const searchData = ['MV NORDIC','MV ATLANTIC','MV PACIFIC','MV BALTIC','Fleet Overview','PMS Approvals','Inventory','Sync Control'];
+
+// ── TOAST ────────────────────────────────────────────────
+function showToast(msg, type='success') {
+  const container = document.getElementById('toast');
+  const el = document.createElement('div');
+  el.className = `toast-item ${type}`;
+  const icons = { success:'check_circle', warning:'warning', error:'error', info:'info' };
+  el.innerHTML = `<span class="material-symbols-outlined text-[18px]">${icons[type]||'info'}</span><span>${msg}</span>`;
+  container.appendChild(el);
+  requestAnimationFrame(() => { requestAnimationFrame(() => { el.classList.add('show'); }); });
+  setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 400); }, 3000);
+}
+
+// ── ACK ALERT ────────────────────────────────────────────
+function ackAlert() {
+  const banner = document.getElementById('alert-banner');
+  banner.style.opacity = '0';
+  banner.style.transform = 'translateY(-10px)';
+  banner.style.maxHeight = banner.offsetHeight + 'px';
+  setTimeout(() => { banner.style.maxHeight = '0'; banner.style.padding = '0'; banner.style.marginBottom = '0'; }, 300);
+  setTimeout(() => { banner.style.display = 'none'; }, 600);
+  showToast('Alert acknowledged — Oceanic Voyager notified', 'warning');
+}
+
+// ── NOTIFICATIONS ────────────────────────────────────────
+function toggleNotif() {
+  const panel = document.getElementById('notif-panel');
+  const overlay = document.getElementById('overlay');
+  panel.classList.toggle('open');
+  overlay.classList.toggle('show');
+  if (panel.classList.contains('open')) {
+    document.getElementById('notif-badge').style.display = 'none';
+    document.getElementById('vessel-drawer').classList.remove('open');
+  }
+}
+
+// ── VESSEL DRAWER ────────────────────────────────────────
+function openVesselDrawer(name) {
+  const v = vessels[name];
+  if (!v) return;
+  document.getElementById('notif-panel').classList.remove('open');
+  const drawer = document.getElementById('vessel-drawer');
+  const overlay = document.getElementById('overlay');
+  document.getElementById('drawer-title').textContent = name;
+  const statusColor = v.status==='online' ? '#a4e6ff' : v.status==='offline' ? '#ffb4ab' : '#ffd393';
+  const statusLabel = v.status==='online' ? 'ONLINE' : v.status==='offline' ? 'OFFLINE' : 'SYNCING';
+  document.getElementById('drawer-content').innerHTML = `
+    <div class="flex items-center justify-between bg-[#1a1f2f] border border-[#3c494e] rounded p-4">
+      <div><p class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest mb-1">STATUS</p>
+      <p class="font-['Space_Grotesk'] text-sm font-bold" style="color:${statusColor}">${statusLabel}</p></div>
+      <div class="w-3 h-3 rounded-full" style="background:${statusColor};box-shadow:0 0 8px ${statusColor}"></div>
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+      ${[['LOCATION',v.location],['SPEED',v.speed],['HEADING',v.heading],['CREW',v.crew+' POB'],['OPEN JOBS',v.jobs],['PORT ETA',v.port]].map(([l,val])=>`
+      <div class="bg-[#1a1f2f] border border-[#3c494e] rounded p-3">
+        <p class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest mb-1">${l}</p>
+        <p class="font-['Space_Grotesk'] text-sm text-[#dee1f7] font-medium">${val}</p>
+      </div>`).join('')}
+    </div>
+    <div class="bg-[#1a1f2f] border border-[#3c494e] rounded p-3">
+      <p class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest mb-2">LAST SYNC</p>
+      <p class="font-['Space_Grotesk'] text-sm text-[#dee1f7]">${v.lastSync}</p>
+      <div class="mt-2 flex gap-1">
+        <div class="h-1 flex-1 rounded bg-[#2f3445] overflow-hidden"><div class="h-full bg-[#a4e6ff]" style="width:${v.sync==='OFFLINE'?'0':v.sync}"></div></div>
+      </div>
+    </div>
+    <div class="flex gap-2 mt-2">
+      <button onclick="showToast('${name} — Detailed view coming soon', 'info')" class="flex-1 h-12 bg-[#a4e6ff] text-[#003543] font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase rounded hover:bg-[#b7eaff] transition-colors flex items-center justify-center gap-2">
+        <span class="material-symbols-outlined text-[16px]">open_in_new</span> VIEW VESSEL
+      </button>
+      ${v.status==='offline' ? `<button onclick="showToast('Retry sync queued for ${name}', 'warning')" class="h-12 px-4 bg-transparent border border-[#ffb4ab] text-[#ffb4ab] font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase rounded hover:bg-[#93000a]/30 transition-colors flex items-center justify-center gap-1"><span class="material-symbols-outlined text-[16px]">sync_problem</span></button>` : ''}
+    </div>
+  `;
+  drawer.classList.add('open');
+  overlay.classList.add('show');
+}
+function closeVesselDrawer() {
+  document.getElementById('vessel-drawer').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+// ── CLOSE ALL ────────────────────────────────────────────
+function closeAllPanels() {
+  document.getElementById('notif-panel').classList.remove('open');
+  document.getElementById('vessel-drawer').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+  const pp = document.getElementById('profile-panel');
+  if (pp) pp.style.transform = 'translateX(100%)';
+}
+
+// ── MOBILE NAV ───────────────────────────────────────────
+function toggleMobileNav() {
+  const nav = document.getElementById('sidenav');
+  nav.classList.toggle('hidden');
+  nav.classList.toggle('flex');
+}
+
+// ── SEARCH ───────────────────────────────────────────────
+function handleSearch(val) {
+  const box = document.getElementById('search-results');
+  if (!val.trim()) { box.classList.remove('show'); return; }
+  const matches = searchData.filter(s => s.toLowerCase().includes(val.toLowerCase()));
+  if (!matches.length) { box.classList.remove('show'); return; }
+  box.innerHTML = matches.map(m => `
+    <div onclick="searchSelect('${m}')" class="px-4 py-2 text-xs font-['Space_Grotesk'] text-[#dee1f7] hover:bg-[#25293a] cursor-pointer flex items-center gap-2 border-b border-[#3c494e] last:border-0">
+      <span class="material-symbols-outlined text-[14px] text-[#859399]">${vessels[m] ? 'directions_boat' : 'search'}</span>${m}
+    </div>`).join('');
+  box.classList.add('show');
+}
+function searchSelect(name) {
+  document.getElementById('vessel-search').value = '';
+  document.getElementById('search-results').classList.remove('show');
+  if (vessels[name]) openVesselDrawer(name);
+  else showToast('Navigating to ' + name + '...', 'info');
+}
+function hideSearch() {
+  document.getElementById('search-results').classList.remove('show');
+}
+
+// ── FORCE SYNC ───────────────────────────────────────────
+let syncing = false;
+function forceSync() {
+  if (syncing) return;
+  syncing = true;
+  const icon = document.getElementById('sync-btn-icon');
+  const text = document.getElementById('sync-btn-text');
+  const syncIcon = document.getElementById('sync-icon');
+  icon.classList.add('spinning');
+  syncIcon.classList.add('spinning');
+  text.textContent = 'SYNCING...';
+  showToast('Global sync initiated — 4 vessels queued', 'success');
+
+  // Animate Baltic progress bar
+  let pct = 45;
+  const interval = setInterval(() => {
+    pct = Math.min(pct + 5, 100);
+    document.getElementById('sync-bar').style.width = pct + '%';
+    document.getElementById('sync-pct').textContent = pct + '%';
+    if (pct >= 100) clearInterval(interval);
+  }, 300);
+
+  setTimeout(() => {
+    icon.classList.remove('spinning');
+    syncIcon.classList.remove('spinning');
+    text.textContent = 'FORCE GLOBAL SYNC';
+    syncing = false;
+    showToast('Sync complete — MV Baltic 100% ✓', 'success');
+    document.getElementById('sync-pct').textContent = '100%';
+  }, 4000);
+}
+
+// ── ANIMATE KPI BAR ON LOAD ──────────────────────────────
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('jobs-bar').style.width = '67%';
+  }, 500);
+});
+</script>
+</body>
+</html>
