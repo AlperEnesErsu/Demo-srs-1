@@ -83,7 +83,7 @@ body { background-color:#0e1322; color:#dee1f7; margin:0; padding:0; display:fle
 <!-- NOTIFICATION PANEL -->
 <div id="notif-panel">
   <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800 sticky top-0 bg-[#0e1322]">
-    <span class="font-['Space_Grotesk'] font-bold text-xs tracking-widest uppercase text-cyan-400">Notifications</span>
+    <span class="font-['Space_Grotesk'] font-bold text-xs tracking-widest uppercase text-cyan-400" data-i18n="notif_title">Notifications</span>
     <button onclick="toggleNotif()" class="text-slate-400 hover:text-white p-1"><span class="material-symbols-outlined text-[20px]">close</span></button>
   </div>
   <div class="p-4 space-y-3">
@@ -91,41 +91,41 @@ body { background-color:#0e1322; color:#dee1f7; margin:0; padding:0; display:fle
     <div class="bg-error-container/20 border border-[#ffb4ab] rounded p-3 flex gap-3">
       <span class="material-symbols-outlined text-[#ffb4ab] text-[20px] mt-0.5">warning</span>
       <div>
-        <p class="font-['Space_Grotesk'] text-xs font-bold text-[#ffb4ab] uppercase mb-1">Weather Alert</p>
-        <p class="text-sm text-[#bbc9cf]">Oceanic Voyager — Severe weather Sector 4. Route deviation required.</p>
-        <p class="text-[10px] text-[#859399] mt-1 font-['Space_Grotesk']">2 MIN AGO</p>
+        <p class="font-['Space_Grotesk'] text-xs font-bold text-[#ffb4ab] uppercase mb-1" data-i18n="notif_weather_title">Weather Alert</p>
+        <p class="text-sm text-[#bbc9cf]" data-i18n="notif_weather_body">Oceanic Voyager — Severe weather Sector 4. Route deviation required.</p>
+        <p class="text-[10px] text-[#859399] mt-1 font-['Space_Grotesk']" data-i18n="time_2min">2 MIN AGO</p>
       </div>
     </div>
     <div class="bg-[#1a1f2f] border border-[#3c494e] rounded p-3 flex gap-3">
       <span class="material-symbols-outlined text-[#ffba43] text-[20px] mt-0.5">inventory_2</span>
       <div>
-        <p class="font-['Space_Grotesk'] text-xs font-bold text-[#ffba43] uppercase mb-1">Critical Stock</p>
-        <p class="text-sm text-[#bbc9cf]">FLTR-092-B stock reached 0. Auto-requisition created.</p>
-        <p class="text-[10px] text-[#859399] mt-1 font-['Space_Grotesk']">14 MIN AGO</p>
+        <p class="font-['Space_Grotesk'] text-xs font-bold text-[#ffba43] uppercase mb-1" data-i18n="notif_stock_title">Critical Stock</p>
+        <p class="text-sm text-[#bbc9cf]" data-i18n="notif_stock_body">FLTR-092-B stock reached 0. Auto-requisition created.</p>
+        <p class="text-[10px] text-[#859399] mt-1 font-['Space_Grotesk']" data-i18n="time_14min">14 MIN AGO</p>
       </div>
     </div>
     <div class="bg-[#1a1f2f] border border-[#3c494e] rounded p-3 flex gap-3">
       <span class="material-symbols-outlined text-[#a4e6ff] text-[20px] mt-0.5">engineering</span>
       <div>
-        <p class="font-['Space_Grotesk'] text-xs font-bold text-[#a4e6ff] uppercase mb-1">PMS Approval</p>
-        <p class="text-sm text-[#bbc9cf]">Job #8842-A submitted by Chief Eng. Davis. Awaiting review.</p>
-        <p class="text-[10px] text-[#859399] mt-1 font-['Space_Grotesk']">2 HR AGO</p>
+        <p class="font-['Space_Grotesk'] text-xs font-bold text-[#a4e6ff] uppercase mb-1" data-i18n="notif_pms_title">PMS Approval</p>
+        <p class="text-sm text-[#bbc9cf]" data-i18n="notif_pms_body">Job #8842-A submitted by Chief Eng. Davis. Awaiting review.</p>
+        <p class="text-[10px] text-[#859399] mt-1 font-['Space_Grotesk']" data-i18n="time_2hr">2 HR AGO</p>
       </div>
     </div>
     <div class="bg-[#1a1f2f] border border-[#3c494e] rounded p-3 flex gap-3">
       <span class="material-symbols-outlined text-[#ffb4ab] text-[20px] mt-0.5">sync_problem</span>
       <div>
-        <p class="font-['Space_Grotesk'] text-xs font-bold text-[#ffb4ab] uppercase mb-1">Sync Failed</p>
-        <p class="text-sm text-[#bbc9cf]">MV Pacific — Last sync 4 hours ago. Connection lost.</p>
-        <p class="text-[10px] text-[#859399] mt-1 font-['Space_Grotesk']">4 HR AGO</p>
+        <p class="font-['Space_Grotesk'] text-xs font-bold text-[#ffb4ab] uppercase mb-1" data-i18n="notif_sync_fail_title">Sync Failed</p>
+        <p class="text-sm text-[#bbc9cf]" data-i18n="notif_sync_fail_body">MV Pacific — Last sync 4 hours ago. Connection lost.</p>
+        <p class="text-[10px] text-[#859399] mt-1 font-['Space_Grotesk']" data-i18n="time_4hr">4 HR AGO</p>
       </div>
     </div>
     <div class="bg-[#1a1f2f] border border-[#3c494e] rounded p-3 flex gap-3">
       <span class="material-symbols-outlined text-[#a4e6ff] text-[20px] mt-0.5">check_circle</span>
       <div>
-        <p class="font-['Space_Grotesk'] text-xs font-bold text-[#a4e6ff] uppercase mb-1">Sync Complete</p>
-        <p class="text-sm text-[#bbc9cf]">MV Nordic — All data synchronized successfully.</p>
-        <p class="text-[10px] text-[#859399] mt-1 font-['Space_Grotesk']">5 HR AGO</p>
+        <p class="font-['Space_Grotesk'] text-xs font-bold text-[#a4e6ff] uppercase mb-1" data-i18n="notif_sync_ok_title">Sync Complete</p>
+        <p class="text-sm text-[#bbc9cf]" data-i18n="notif_sync_ok_body">MV Nordic — All data synchronized successfully.</p>
+        <p class="text-[10px] text-[#859399] mt-1 font-['Space_Grotesk']" data-i18n="time_5hr">5 HR AGO</p>
       </div>
     </div>
   </div>
@@ -134,7 +134,7 @@ body { background-color:#0e1322; color:#dee1f7; margin:0; padding:0; display:fle
 <!-- VESSEL DETAIL DRAWER -->
 <div id="vessel-drawer">
   <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800 sticky top-0 bg-[#0e1322]">
-    <span id="drawer-title" class="font-['Space_Grotesk'] font-bold text-xs tracking-widest uppercase text-cyan-400">VESSEL DETAIL</span>
+    <span id="drawer-title" class="font-['Space_Grotesk'] font-bold text-xs tracking-widest uppercase text-cyan-400" data-i18n="drawer_title">VESSEL DETAIL</span>
     <button onclick="closeVesselDrawer()" class="text-slate-400 hover:text-white p-1"><span class="material-symbols-outlined text-[20px]">close</span></button>
   </div>
   <div id="drawer-content" class="p-5 space-y-4"></div>
@@ -221,8 +221,8 @@ body { background-color:#0e1322; color:#dee1f7; margin:0; padding:0; display:fle
         <div class="flex items-center gap-4">
           <span class="material-symbols-outlined text-[32px] text-[#ffb4ab]">warning</span>
           <div>
-            <div class="font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase text-[#ffb4ab] mb-1">URGENT RISK ALERT</div>
-            <div class="text-sm">Vessel 'Oceanic Voyager' reporting severe weather warning in Sector 4. Route deviation required.</div>
+            <div class="font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase text-[#ffb4ab] mb-1" data-i18n="alert_urgent">URGENT RISK ALERT</div>
+            <div class="text-sm" data-i18n="alert_body">Vessel 'Oceanic Voyager' reporting severe weather warning in Sector 4. Route deviation required.</div>
           </div>
         </div>
         <button id="ack-btn" onclick="ackAlert()" class="w-20 h-12 bg-transparent border border-[#ffb4ab] text-[#ffb4ab] hover:bg-[#ffb4ab] hover:text-[#690005] transition-colors flex items-center justify-center font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase rounded-sm">ACK</button>
@@ -233,13 +233,13 @@ body { background-color:#0e1322; color:#dee1f7; margin:0; padding:0; display:fle
         <!-- KPI 1 -->
         <div class="widget flex flex-col justify-between h-32 cursor-pointer hover:border-[#a4e6ff] hover:bg-[#25293a] transition-all group" onclick="showToast('24 vessel aktif — Fleet Overview detayı', 'success')">
           <div class="flex justify-between items-start">
-            <span class="font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase text-[#bbc9cf]">TOTAL VESSELS</span>
+            <span class="font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase text-[#bbc9cf]" data-i18n="kpi_total_vessels">TOTAL VESSELS</span>
             <span class="material-symbols-outlined text-[#859399] group-hover:text-[#a4e6ff] transition-colors">directions_boat</span>
           </div>
           <div class="flex items-end justify-between">
             <span class="font-['Space_Grotesk'] text-[48px] leading-none font-bold text-[#a4e6ff]">24</span>
             <div class="text-right">
-              <span class="font-['Space_Grotesk'] text-xs font-bold tracking-widest text-[#ffd393]">ACTIVE NOW</span>
+              <span class="font-['Space_Grotesk'] text-xs font-bold tracking-widest text-[#ffd393]" data-i18n="kpi_active_now">ACTIVE NOW</span>
               <div class="text-[10px] text-[#859399] mt-1 font-['Space_Grotesk']">↑ 2 this week</div>
             </div>
           </div>
@@ -247,7 +247,7 @@ body { background-color:#0e1322; color:#dee1f7; margin:0; padding:0; display:fle
         <!-- KPI 2 -->
         <div class="widget flex flex-col justify-between h-32 cursor-pointer hover:border-[#a4e6ff] hover:bg-[#25293a] transition-all group" onclick="window.location.href='pms.html'">
           <div class="flex justify-between items-start">
-            <span class="font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase text-[#bbc9cf]">ACTIVE JOBS</span>
+            <span class="font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase text-[#bbc9cf]" data-i18n="kpi_active_jobs">ACTIVE JOBS</span>
             <span class="material-symbols-outlined text-[#859399] group-hover:text-[#a4e6ff] transition-colors">engineering</span>
           </div>
           <div class="flex items-end justify-between">
@@ -256,21 +256,21 @@ body { background-color:#0e1322; color:#dee1f7; margin:0; padding:0; display:fle
               <div class="w-full h-2 bg-[#2f3445] rounded-sm overflow-hidden">
                 <div class="h-full bg-[#a4e6ff] transition-all duration-1000" id="jobs-bar" style="width:0%"></div>
               </div>
-              <span class="text-[10px] text-[#a4e6ff] font-['Space_Grotesk'] text-right">67% completed</span>
+              <span class="text-[10px] text-[#a4e6ff] font-['Space_Grotesk'] text-right" data-i18n="kpi_67pct">67% completed</span>
             </div>
           </div>
         </div>
         <!-- KPI 3 -->
         <div class="widget flex flex-col justify-between h-32 cursor-pointer hover:border-[#ffb4ab] hover:bg-[#25293a] transition-all group" onclick="window.location.href='pms.html'">
           <div class="flex justify-between items-start">
-            <span class="font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase text-[#bbc9cf]">PENDING APPROVALS</span>
+            <span class="font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase text-[#bbc9cf]" data-i18n="kpi_pending">PENDING APPROVALS</span>
             <span class="material-symbols-outlined text-[#859399] group-hover:text-[#ffb4ab] transition-colors">fact_check</span>
           </div>
           <div class="flex items-end justify-between">
             <span class="font-['Space_Grotesk'] text-[48px] leading-none font-bold text-[#ffba43]">18</span>
             <div class="text-right">
-              <span class="font-['Space_Grotesk'] text-xs font-bold tracking-widest text-[#ffb4ab]">3 CRITICAL</span>
-              <div class="text-[10px] text-[#859399] mt-1 font-['Space_Grotesk']">Click to review →</div>
+              <span class="font-['Space_Grotesk'] text-xs font-bold tracking-widest text-[#ffb4ab]" data-i18n="kpi_critical">3 CRITICAL</span>
+              <div class="text-[10px] text-[#859399] mt-1 font-['Space_Grotesk']" data-i18n="kpi_click">Click to review →</div>
             </div>
           </div>
         </div>
@@ -281,7 +281,7 @@ body { background-color:#0e1322; color:#dee1f7; margin:0; padding:0; display:fle
         <!-- Global Map (2 cols) -->
         <div class="widget lg:col-span-2 min-h-[420px] flex flex-col p-0 overflow-hidden relative">
           <div class="absolute top-4 left-4 z-10 bg-[#0e1322]/80 backdrop-blur-md px-3 py-2 rounded-sm border border-[#2f3445] flex items-center gap-2">
-            <span class="font-['Space_Grotesk'] text-xs font-bold tracking-widest text-[#a4e6ff] uppercase">GLOBAL FLEET POSITION</span>
+            <span class="font-['Space_Grotesk'] text-xs font-bold tracking-widest text-[#a4e6ff] uppercase" data-i18n="map_label">GLOBAL FLEET POSITION</span>
             <span class="flex h-2 w-2 relative"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#a4e6ff] opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-[#a4e6ff]"></span></span>
           </div>
           <div class="w-full h-full bg-[#161b2b] relative min-h-[420px]">
@@ -315,14 +315,14 @@ body { background-color:#0e1322; color:#dee1f7; margin:0; padding:0; display:fle
           </div>
           <!-- Click hint -->
           <div class="absolute bottom-4 left-4 z-10">
-            <span class="font-['Space_Grotesk'] text-[10px] text-[#859399] tracking-widest">CLICK PINS FOR DETAILS</span>
+            <span class="font-['Space_Grotesk'] text-[10px] text-[#859399] tracking-widest" data-i18n="map_hint">CLICK PINS FOR DETAILS</span>
           </div>
         </div>
 
         <!-- Sync Status Panel -->
         <div class="widget flex flex-col h-full min-h-[420px]">
           <div class="flex justify-between items-center mb-5">
-            <span class="font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase text-[#dee1f7]">SYNC STATUS</span>
+            <span class="font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase text-[#dee1f7]" data-i18n="sync_status">SYNC STATUS</span>
             <span id="sync-icon" class="material-symbols-outlined text-[#a4e6ff] text-[20px]">sync</span>
           </div>
           <div class="space-y-3 flex-1 overflow-y-auto pr-1">
@@ -383,7 +383,7 @@ body { background-color:#0e1322; color:#dee1f7; margin:0; padding:0; display:fle
           <!-- Sync progress bar for Baltic -->
           <div class="mt-3 mb-1">
             <div class="flex justify-between items-center mb-1">
-              <span class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest">MV Baltic Sync</span>
+              <span class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest" data-i18n="sync_mv_baltic">MV Baltic Sync</span>
               <span id="sync-pct" class="font-['Space_Grotesk'] text-[10px] text-[#ffd393]">45%</span>
             </div>
             <div class="w-full h-1 bg-[#2f3445] rounded-full overflow-hidden">
@@ -393,7 +393,7 @@ body { background-color:#0e1322; color:#dee1f7; margin:0; padding:0; display:fle
           <div class="mt-4 pt-4 border-t border-[#2f3445]">
             <button id="force-sync-btn" onclick="forceSync()" class="btn-primary w-full gap-2">
               <span id="sync-btn-icon" class="material-symbols-outlined text-[18px]">sync</span>
-              <span id="sync-btn-text">FORCE GLOBAL SYNC</span>
+              <span id="sync-btn-text" data-i18n="btn_force_sync">FORCE GLOBAL SYNC</span>
             </button>
           </div>
         </div>
@@ -459,19 +459,19 @@ function openVesselDrawer(name) {
   const statusLabel = v.status==='online' ? 'ONLINE' : v.status==='offline' ? 'OFFLINE' : 'SYNCING';
   document.getElementById('drawer-content').innerHTML = `
     <div class="flex items-center justify-between bg-[#1a1f2f] border border-[#3c494e] rounded p-4">
-      <div><p class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest mb-1">STATUS</p>
+      <div><p class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest mb-1">${t('vessel_status')}</p>
       <p class="font-['Space_Grotesk'] text-sm font-bold" style="color:${statusColor}">${statusLabel}</p></div>
       <div class="w-3 h-3 rounded-full" style="background:${statusColor};box-shadow:0 0 8px ${statusColor}"></div>
     </div>
     <div class="grid grid-cols-2 gap-3">
-      ${[['LOCATION',v.location],['SPEED',v.speed],['HEADING',v.heading],['CREW',v.crew+' POB'],['OPEN JOBS',v.jobs],['PORT ETA',v.port]].map(([l,val])=>`
+      ${[[t('vessel_location'),v.location],[t('vessel_speed'),v.speed],[t('vessel_heading'),v.heading],[t('vessel_crew'),v.crew+' POB'],[t('vessel_open_jobs'),v.jobs],[t('vessel_port_eta'),v.port]].map(([l,val])=>`
       <div class="bg-[#1a1f2f] border border-[#3c494e] rounded p-3">
         <p class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest mb-1">${l}</p>
         <p class="font-['Space_Grotesk'] text-sm text-[#dee1f7] font-medium">${val}</p>
       </div>`).join('')}
     </div>
     <div class="bg-[#1a1f2f] border border-[#3c494e] rounded p-3">
-      <p class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest mb-2">LAST SYNC</p>
+      <p class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest mb-2">${t('vessel_last_sync')}</p>
       <p class="font-['Space_Grotesk'] text-sm text-[#dee1f7]">${v.lastSync}</p>
       <div class="mt-2 flex gap-1">
         <div class="h-1 flex-1 rounded bg-[#2f3445] overflow-hidden"><div class="h-full bg-[#a4e6ff]" style="width:${v.sync==='OFFLINE'?'0':v.sync}"></div></div>
@@ -479,7 +479,7 @@ function openVesselDrawer(name) {
     </div>
     <div class="flex gap-2 mt-2">
       <button onclick="showToast('${name} — Detailed view coming soon', 'info')" class="flex-1 h-12 bg-[#a4e6ff] text-[#003543] font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase rounded hover:bg-[#b7eaff] transition-colors flex items-center justify-center gap-2">
-        <span class="material-symbols-outlined text-[16px]">open_in_new</span> VIEW VESSEL
+        <span class="material-symbols-outlined text-[16px]">open_in_new</span> ${t('vessel_view')}
       </button>
       ${v.status==='offline' ? `<button onclick="showToast('Retry sync queued for ${name}', 'warning')" class="h-12 px-4 bg-transparent border border-[#ffb4ab] text-[#ffb4ab] font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase rounded hover:bg-[#93000a]/30 transition-colors flex items-center justify-center gap-1"><span class="material-symbols-outlined text-[16px]">sync_problem</span></button>` : ''}
     </div>
@@ -540,7 +540,7 @@ function forceSync() {
   const syncIcon = document.getElementById('sync-icon');
   icon.classList.add('spinning');
   syncIcon.classList.add('spinning');
-  text.textContent = 'SYNCING...';
+  text.textContent = t('btn_syncing');
   showToast('Global sync initiated — 4 vessels queued', 'success');
 
   // Animate Baltic progress bar
@@ -555,7 +555,7 @@ function forceSync() {
   setTimeout(() => {
     icon.classList.remove('spinning');
     syncIcon.classList.remove('spinning');
-    text.textContent = 'FORCE GLOBAL SYNC';
+    text.textContent = t('btn_force_sync');
     syncing = false;
     showToast('Sync complete — MV Baltic 100% ✓', 'success');
     document.getElementById('sync-pct').textContent = '100%';

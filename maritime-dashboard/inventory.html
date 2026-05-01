@@ -49,29 +49,29 @@ body{background:#0e1322;color:#dee1f7;}
 <!-- FILTER PANEL -->
 <div id="filter-panel">
   <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800 sticky top-0 bg-[#0e1322]">
-    <span class="font-['Space_Grotesk'] font-bold text-xs tracking-widest uppercase text-cyan-400">Filters</span>
+    <span class="font-['Space_Grotesk'] font-bold text-xs tracking-widest uppercase text-cyan-400" data-i18n="inv_filter_title">Filters</span>
     <button onclick="closeFilter()" class="text-slate-400 hover:text-white p-1"><span class="material-symbols-outlined text-[20px]">close</span></button>
   </div>
   <div class="p-5 space-y-5">
     <div>
-      <p class="font-['Space_Grotesk'] text-xs text-[#859399] uppercase tracking-widest mb-2">STOCK LEVEL</p>
+      <p class="font-['Space_Grotesk'] text-xs text-[#859399] uppercase tracking-widest mb-2" data-i18n="inv_filter_stock">STOCK LEVEL</p>
       <div class="space-y-2">
-        <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" checked class="accent-cyan-400"/> <span class="text-sm text-[#dee1f7]">Below Minimum (Critical)</span></label>
-        <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" checked class="accent-cyan-400"/> <span class="text-sm text-[#dee1f7]">Optimal Stock</span></label>
-        <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" class="accent-cyan-400"/> <span class="text-sm text-[#dee1f7]">Overstocked</span></label>
+        <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" checked class="accent-cyan-400"/> <span class="text-sm text-[#dee1f7]" data-i18n="inv_filter_below_min">Below Minimum (Critical)</span></label>
+        <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" checked class="accent-cyan-400"/> <span class="text-sm text-[#dee1f7]" data-i18n="inv_filter_optimal">Optimal Stock</span></label>
+        <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" class="accent-cyan-400"/> <span class="text-sm text-[#dee1f7]" data-i18n="inv_filter_over">Overstocked</span></label>
       </div>
     </div>
     <div>
-      <p class="font-['Space_Grotesk'] text-xs text-[#859399] uppercase tracking-widest mb-2">CATEGORY</p>
+      <p class="font-['Space_Grotesk'] text-xs text-[#859399] uppercase tracking-widest mb-2" data-i18n="inv_filter_cat">CATEGORY</p>
       <div class="space-y-2">
-        <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" checked class="accent-cyan-400"/> <span class="text-sm text-[#dee1f7]">Engine Room</span></label>
-        <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" checked class="accent-cyan-400"/> <span class="text-sm text-[#dee1f7]">Bridge / Nav</span></label>
-        <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" class="accent-cyan-400"/> <span class="text-sm text-[#dee1f7]">Deck Equipment</span></label>
-        <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" class="accent-cyan-400"/> <span class="text-sm text-[#dee1f7]">Safety / HSEQ</span></label>
+        <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" checked class="accent-cyan-400"/> <span class="text-sm text-[#dee1f7]" data-i18n="inv_filter_er">Engine Room</span></label>
+        <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" checked class="accent-cyan-400"/> <span class="text-sm text-[#dee1f7]" data-i18n="inv_filter_nav">Bridge / Nav</span></label>
+        <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" class="accent-cyan-400"/> <span class="text-sm text-[#dee1f7]" data-i18n="inv_filter_deck">Deck Equipment</span></label>
+        <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" class="accent-cyan-400"/> <span class="text-sm text-[#dee1f7]" data-i18n="inv_filter_safety">Safety / HSEQ</span></label>
       </div>
     </div>
     <div>
-      <p class="font-['Space_Grotesk'] text-xs text-[#859399] uppercase tracking-widest mb-2">VESSEL</p>
+      <p class="font-['Space_Grotesk'] text-xs text-[#859399] uppercase tracking-widest mb-2" data-i18n="inv_filter_vessel">VESSEL</p>
       <div class="space-y-2">
         <label class="flex items-center gap-3 cursor-pointer"><input type="radio" name="vessel" checked class="accent-cyan-400"/> <span class="text-sm text-[#dee1f7]">Alpha (Current)</span></label>
         <label class="flex items-center gap-3 cursor-pointer"><input type="radio" name="vessel" class="accent-cyan-400"/> <span class="text-sm text-[#dee1f7]">Bravo</span></label>
@@ -79,7 +79,7 @@ body{background:#0e1322;color:#dee1f7;}
       </div>
     </div>
     <button onclick="applyFilters()" class="w-full h-12 bg-[#a4e6ff] text-[#003543] font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase rounded hover:bg-[#b7eaff] transition-colors industrial-bevel">
-      APPLY FILTERS
+      <span data-i18n="inv_filter_apply">APPLY FILTERS</span>
     </button>
   </div>
 </div>
@@ -88,37 +88,37 @@ body{background:#0e1322;color:#dee1f7;}
 <div class="modal-backdrop" id="req-modal">
   <div class="modal-box p-6">
     <div class="flex items-center justify-between mb-5">
-      <h2 class="font-['Space_Grotesk'] text-lg font-bold text-[#a4e6ff] uppercase tracking-wide">New Requisition</h2>
+      <h2 class="font-['Space_Grotesk'] text-lg font-bold text-[#a4e6ff] uppercase tracking-wide" data-i18n="inv_modal_title">New Requisition</h2>
       <button onclick="closeReqModal()" class="text-[#859399] hover:text-white"><span class="material-symbols-outlined">close</span></button>
     </div>
     <div class="space-y-4">
       <div>
-        <label class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest block mb-1">Part Number</label>
+        <label class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest block mb-1" data-i18n="inv_modal_pn">Part Number</label>
         <input id="req-pn" type="text" placeholder="e.g. FLTR-092-B" class="w-full bg-[#0e1322] border border-[#3c494e] text-[#dee1f7] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#a4e6ff] font-['Space_Grotesk']"/>
       </div>
       <div>
-        <label class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest block mb-1">Nomenclature</label>
+        <label class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest block mb-1" data-i18n="inv_modal_nom">Nomenclature</label>
         <input id="req-name" type="text" placeholder="Part description" class="w-full bg-[#0e1322] border border-[#3c494e] text-[#dee1f7] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#a4e6ff]"/>
       </div>
       <div class="grid grid-cols-2 gap-3">
         <div>
-          <label class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest block mb-1">Quantity</label>
+          <label class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest block mb-1" data-i18n="inv_modal_qty">Quantity</label>
           <input id="req-qty" type="number" min="1" value="1" class="w-full bg-[#0e1322] border border-[#3c494e] text-[#dee1f7] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#a4e6ff] font-['Space_Grotesk']"/>
         </div>
         <div>
-          <label class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest block mb-1">Priority</label>
+          <label class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest block mb-1" data-i18n="inv_modal_priority">Priority</label>
           <select id="req-priority" class="w-full bg-[#0e1322] border border-[#3c494e] text-[#dee1f7] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#a4e6ff] font-['Space_Grotesk']">
             <option>CRITICAL</option><option>ROUTINE</option><option>PLANNED</option>
           </select>
         </div>
       </div>
       <div>
-        <label class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest block mb-1">Notes</label>
+        <label class="font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest block mb-1" data-i18n="inv_modal_notes">Notes</label>
         <textarea rows="2" placeholder="Reason for requisition..." class="w-full bg-[#0e1322] border border-[#3c494e] text-[#dee1f7] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#a4e6ff] resize-none"></textarea>
       </div>
       <div class="flex gap-3 pt-2">
-        <button onclick="closeReqModal()" class="flex-1 h-12 bg-transparent border border-[#3c494e] text-[#dee1f7] font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase rounded hover:bg-[#25293a] transition-colors">CANCEL</button>
-        <button onclick="submitReq()" class="flex-1 h-12 bg-[#a4e6ff] text-[#003543] font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase rounded hover:bg-[#b7eaff] transition-colors industrial-bevel">SUBMIT</button>
+        <button onclick="closeReqModal()" class="flex-1 h-12 bg-transparent border border-[#3c494e] text-[#dee1f7] font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase rounded hover:bg-[#25293a] transition-colors" data-i18n="btn_cancel">CANCEL</button>
+        <button onclick="submitReq()" class="flex-1 h-12 bg-[#a4e6ff] text-[#003543] font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase rounded hover:bg-[#b7eaff] transition-colors industrial-bevel" data-i18n="inv_modal_submit">SUBMIT</button>
       </div>
     </div>
   </div>
@@ -139,8 +139,8 @@ body{background:#0e1322;color:#dee1f7;}
   </div>
   <div class="mt-auto px-4 w-full border-t border-slate-800 pt-4">
     <ul class="flex flex-col space-y-2 w-full">
-      <li><a class="flex items-center space-x-4 px-4 py-3 text-slate-500 hover:bg-slate-900 hover:text-slate-200 transition-all font-['Space_Grotesk'] text-sm font-medium w-full min-h-[48px]" href="#"><span class="material-symbols-outlined text-[24px]">analytics</span><span>Diagnostics</span></a></li>
-      <li><a class="flex items-center space-x-4 px-4 py-3 text-slate-500 hover:bg-slate-900 hover:text-slate-200 transition-all font-['Space_Grotesk'] text-sm font-medium w-full min-h-[48px]" href="#"><span class="material-symbols-outlined text-[24px]">logout</span><span>Logout</span></a></li>
+      <li><a class="flex items-center space-x-4 px-4 py-3 text-slate-500 hover:bg-slate-900 hover:text-slate-200 transition-all font-['Space_Grotesk'] text-sm font-medium w-full min-h-[48px]" href="#"><span class="material-symbols-outlined text-[24px]">analytics</span><span data-i18n="nav_diagnostics">Diagnostics</span></a></li>
+      <li><a class="flex items-center space-x-4 px-4 py-3 text-slate-500 hover:bg-slate-900 hover:text-slate-200 transition-all font-['Space_Grotesk'] text-sm font-medium w-full min-h-[48px]" href="#"><span class="material-symbols-outlined text-[24px]">logout</span><span data-i18n="nav_logout">Logout</span></a></li>
     </ul>
   </div>
 </nav>
@@ -153,7 +153,7 @@ body{background:#0e1322;color:#dee1f7;}
     <div class="flex-1 flex justify-end items-center space-x-3">
       <div class="relative hidden sm:block w-64 lg:w-80">
         <span class="material-symbols-outlined absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400">search</span>
-        <input id="inv-search" type="text" placeholder="Search PN, Nomenclature..." oninput="filterTable(this.value)" class="w-full bg-slate-900 border border-slate-700 text-[#dee1f7] rounded px-3 py-2 pl-10 text-sm focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 font-['Space_Grotesk']"/>
+        <input id="inv-search" type="text" data-i18n-placeholder="inv_search" placeholder="Search PN, Nomenclature..." oninput="filterTable(this.value)" class="w-full bg-slate-900 border border-slate-700 text-[#dee1f7] rounded px-3 py-2 pl-10 text-sm focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 font-['Space_Grotesk']"/>
       </div>
       <div class="flex space-x-1">
         <button onclick="showToast('Bildirimler kontrol edildi', 'info')" class="w-12 h-12 flex items-center justify-center text-slate-400 hover:bg-slate-800/50 hover:text-cyan-300"><span class="material-symbols-outlined">notifications</span></button>
@@ -167,15 +167,15 @@ body{background:#0e1322;color:#dee1f7;}
   <main class="flex-1 overflow-y-auto mt-16 p-6 space-y-4">
     <header class="mb-4 flex justify-between items-end">
       <div>
-        <h2 class="font-['Space_Grotesk'] text-2xl font-bold text-[#dee1f7]">Global Inventory Status</h2>
+        <h2 class="font-['Space_Grotesk'] text-2xl font-bold text-[#dee1f7]" data-i18n="inv_title">Global Inventory Status</h2>
         <p class="text-sm text-[#859399] mt-1">Live Feed — <span id="sync-time">Sync: 0s ago</span></p>
       </div>
       <div class="flex gap-3">
         <button onclick="openFilter()" class="h-16 px-5 bg-[#1a1f2f] border border-[#3c494e] text-[#dee1f7] rounded font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase hover:bg-[#343949] industrial-bevel transition-colors flex items-center gap-2">
-          <span class="material-symbols-outlined text-[20px]">filter_list</span> FILTERS
+          <span class="material-symbols-outlined text-[20px]">filter_list</span> <span data-i18n="inv_filters">FILTERS</span>
         </button>
         <button onclick="openReqModal()" class="h-16 px-5 bg-[#00d1ff] text-[#00566a] rounded font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase hover:bg-[#b7eaff] industrial-bevel active:scale-95 transition-all flex items-center gap-2">
-          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings:'FILL' 1">add</span> NEW REQUISITION
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings:'FILL' 1">add</span> <span data-i18n="inv_new_req">NEW REQUISITION</span>
         </button>
       </div>
     </header>
@@ -188,7 +188,7 @@ body{background:#0e1322;color:#dee1f7;}
         <div class="bg-[#93000a]/20 border-2 border-[#ffb4ab] text-[#ffdad6] rounded p-4 flex items-start gap-4 alert-pulse">
           <span class="material-symbols-outlined text-[#ffb4ab] text-[32px] mt-1" style="font-variation-settings:'FILL' 1">warning</span>
           <div class="flex-1">
-            <h3 class="font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase text-[#ffb4ab] mb-3">CRITICAL SHORTAGES DETECTED</h3>
+            <h3 class="font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase text-[#ffb4ab] mb-3" data-i18n="inv_critical_title">CRITICAL SHORTAGES DETECTED</h3>
             <ul id="shortage-list" class="space-y-3">
               <li class="bg-[#25293a] border border-[#3c494e] p-3 rounded flex justify-between items-center">
                 <div>
@@ -217,7 +217,7 @@ body{background:#0e1322;color:#dee1f7;}
         <!-- Requisition Queue -->
         <div class="bg-[#1a1f2f] border border-[#3c494e] rounded flex-1 flex flex-col overflow-hidden">
           <div class="p-4 border-b border-[#3c494e] bg-[#2f3445] flex justify-between items-center">
-            <h3 class="font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase text-[#dee1f7]">AUTO-REQUISITION QUEUE</h3>
+            <h3 class="font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase text-[#dee1f7]" data-i18n="inv_req_queue">AUTO-REQUISITION QUEUE</h3>
             <span id="queue-badge" class="bg-[#00d1ff] text-[#00566a] px-2 py-0.5 rounded font-['Space_Grotesk'] text-xs font-bold">3 PENDING</span>
           </div>
           <div id="req-queue" class="p-4 space-y-3 overflow-y-auto">
@@ -253,7 +253,7 @@ body{background:#0e1322;color:#dee1f7;}
       <div class="lg:col-span-8 bg-[#1a1f2f] border border-[#3c494e] rounded flex flex-col overflow-hidden">
         <div class="p-4 border-b border-[#3c494e] bg-[#2f3445]">
           <div class="flex flex-wrap gap-3 items-center">
-            <h3 class="font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase text-[#dee1f7] mr-auto">MASTER INVENTORY INDEX</h3>
+            <h3 class="font-['Space_Grotesk'] text-xs font-bold tracking-widest uppercase text-[#dee1f7] mr-auto" data-i18n="inv_master_index">MASTER INVENTORY INDEX</h3>
             <div class="flex gap-2">
               <select id="sel-vessel" onchange="filterTable()" class="bg-[#1a1f2f] border border-[#3c494e] text-[#dee1f7] rounded font-['Space_Grotesk'] text-xs py-2 px-3 h-10 focus:ring-[#00d1ff] focus:border-[#00d1ff]">
                 <option>Vessel: Alpha</option><option>Vessel: Bravo</option><option>Fleet Wide</option>
@@ -271,12 +271,12 @@ body{background:#0e1322;color:#dee1f7;}
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-[#161b2b] border-b border-[#3c494e] font-['Space_Grotesk'] text-[10px] text-[#859399] uppercase tracking-widest">
-                <th class="p-4 font-normal cursor-pointer hover:text-[#dee1f7]" onclick="sortTable('pn')">PART NUMBER ↕</th>
-                <th class="p-4 font-normal cursor-pointer hover:text-[#dee1f7]" onclick="sortTable('name')">NOMENCLATURE ↕</th>
-                <th class="p-4 font-normal">LOCATION</th>
-                <th class="p-4 font-normal text-right cursor-pointer hover:text-[#dee1f7]" onclick="sortTable('stock')">STOCK ↕</th>
-                <th class="p-4 font-normal text-right">MIN</th>
-                <th class="p-4 font-normal text-center">ACTION</th>
+                <th class="p-4 font-normal cursor-pointer hover:text-[#dee1f7]" onclick="sortTable('pn')" data-i18n="inv_col_pn">PART NUMBER ↕</th>
+                <th class="p-4 font-normal cursor-pointer hover:text-[#dee1f7]" onclick="sortTable('name')" data-i18n="inv_col_nom">NOMENCLATURE ↕</th>
+                <th class="p-4 font-normal" data-i18n="inv_col_loc">LOCATION</th>
+                <th class="p-4 font-normal text-right cursor-pointer hover:text-[#dee1f7]" onclick="sortTable('stock')" data-i18n="inv_col_stock">STOCK ↕</th>
+                <th class="p-4 font-normal text-right" data-i18n="inv_col_min">MIN</th>
+                <th class="p-4 font-normal text-center" data-i18n="inv_col_action">ACTION</th>
               </tr>
             </thead>
             <tbody id="inv-tbody" class="text-sm text-[#dee1f7]">
@@ -440,7 +440,7 @@ function submitReq() {
   const pn = document.getElementById('req-pn').value.trim();
   const name = document.getElementById('req-name').value.trim();
   const qty = document.getElementById('req-qty').value;
-  if (!pn || !name) { showToast('Part Number and Nomenclature required', 'error'); return; }
+  if (!pn || !name) { showToast(t('inv_toast_pn_required'), 'error'); return; }
   closeReqModal();
   showToast(`Requisition submitted — ${pn} x${qty}`, 'success');
   document.getElementById('req-pn').value = '';
@@ -459,7 +459,7 @@ function closeFilter() {
 }
 function applyFilters() {
   closeFilter();
-  showToast('Filters applied', 'success');
+  showToast(t('inv_toast_filters'), 'success');
 }
 function closeAll() {
   closeFilter();
